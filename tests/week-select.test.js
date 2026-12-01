@@ -154,7 +154,9 @@ function buildContext() {
     formatSignedMinutes: () => '0:00',
     getAbsenceTypeMeta: () => ({ invalidRangeMessage: 'x', confirmDeleteMessage: 'x', title: 'x' }),
     getAbsenceTypeFromDialogContext: (v) => (v === 'K' ? 'sick' : 'vacation'),
-    pad2: (value) => String(value).padStart(2, '0')
+    pad2: (value) => String(value).padStart(2, '0'),
+    // In der App kommt escapeHtml aus month-engine.js (vor week-view.js geladen).
+    escapeHtml: (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
   });
 }
 

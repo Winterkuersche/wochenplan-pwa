@@ -237,7 +237,8 @@
           changes(row, [c], { proposal: true, conflict: currentValue });
           if (!c.decision && !conflict) paragraph(row, itemStatus === "pending" ? "Offen" : itemStatus === "accepted" ? "Angenommen" : "Abgelehnt");
           if (conflict) {
-            paragraph(row, "Der Plan wurde inzwischen geändert. Deshalb ist „Annehmen“ gesperrt.").className = "sharedProposalConflict";
+            paragraph(row, itemActions ? "Der Plan wurde inzwischen geändert. Deshalb ist „Annehmen“ gesperrt."
+              : "Der Plan wurde inzwischen geändert. Dieser Vorschlag kann so nicht mehr übernommen werden.").className = "sharedProposalConflict";
           }
           if (itemActions && itemStatus === "pending") {
             const actions = document.createElement("div"); actions.className = "sharedProposalActions";

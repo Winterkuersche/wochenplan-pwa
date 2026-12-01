@@ -1198,8 +1198,8 @@ function renderWeekTable() {
     const tdNameRole = document.createElement("td");
     tdNameRole.className = "nameRoleCell";
     tdNameRole.innerHTML = `
-      <div class="nameRoleName">${emp.name || "—"}</div>
-      <div class="nameRoleSub">${emp.roleKey || "-"}</div>
+      <div class="nameRoleName">${escapeHtml(emp.name || "—")}</div>
+      <div class="nameRoleSub">${escapeHtml(emp.roleKey || "-")}</div>
       ${lastShift ? `<div class="nameRoleLast">zuletzt verwendet: ${lastShift}</div>` : ""}
     `;
     tr.appendChild(tdNameRole);
@@ -1340,8 +1340,8 @@ function renderWeekMobileCards() {
     const header = document.createElement("div");
     header.className = "weekMobileCardHeader";
     header.innerHTML = `
-      <div class="nameRoleName">${emp.name || "—"}</div>
-      <div class="nameRoleSub">${emp.roleKey || "-"}</div>
+      <div class="nameRoleName">${escapeHtml(emp.name || "—")}</div>
+      <div class="nameRoleSub">${escapeHtml(emp.roleKey || "-")}</div>
       ${metrics.lastShift ? `<div class="nameRoleLast">zuletzt verwendet: ${metrics.lastShift}</div>` : ""}
     `;
     card.appendChild(header);

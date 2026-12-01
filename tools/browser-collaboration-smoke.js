@@ -203,7 +203,10 @@ async function main(){
   assert.match(currentShift, /^F4 /);
   assert.match(proposedShift, /^F6 /);
   assert.equal(await comparison.locator('pre').count(),0);
-  assert.equal(await a.page.locator('#sharedProposals').getByRole('button',{name:'Änderung ablehnen',exact:true}).isEnabled(),true);
+  // Während des Abgleichs sind alle Knöpfe kurz gesperrt; auf den fertigen Zustand warten.
+  await a.page.waitForFunction(() => Array.from(document.querySelectorAll('#sharedProposals button'))
+    .some(button => button.textContent === 'Änderung ablehnen' && !button.disabled));
+  assert.match(await a.page.locator('#sharedProposals .sharedProposalConflict').innerText(), /„Annehmen“ gesperrt/);
   assert.equal(await a.page.locator('#sharedProposals').getByRole('button',{name:'Änderung annehmen',exact:true}).isDisabled(),true);
   // Reproduce a proposal whose shift had already been rejected by an older app.
   const legacyProposal = await a.page.evaluate(async () => {
