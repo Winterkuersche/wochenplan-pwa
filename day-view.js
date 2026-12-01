@@ -45,18 +45,18 @@ function renderVacationRangesForEmployee(emp) {
 
       return `
         <div class="vacationRangeItem">
-          <span class="vacationRangeText">${text}</span>
+          <span class="vacationRangeText">${escapeHtml(text)}</span>
           <button
             type="button"
             class="vacationRangeEditBtn"
-            data-emp-id="${emp.id}"
-            data-entry-id="${entry.id}"
+            data-emp-id="${escapeHtml(emp.id)}"
+            data-entry-id="${escapeHtml(entry.id)}"
             title="Urlaub bearbeiten"
           >✎</button>
           <button
             type="button"
             class="vacationRangeDeleteBtn"
-            data-entry-id="${entry.id}"
+            data-entry-id="${escapeHtml(entry.id)}"
             title="Urlaub löschen"
           >🗑</button>
         </div>
@@ -127,7 +127,7 @@ months.forEach((hasVacation, i) => {
 });
     
    tr.innerHTML = `
-<td>${emp.name || "—"}</td>
+<td>${escapeHtml(emp.name || "—")}</td>
 <td>${summary.total}</td>
 <td>${summary.used}</td>
 <td>${summary.remaining}</td>
