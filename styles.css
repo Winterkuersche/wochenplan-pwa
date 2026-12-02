@@ -5192,3 +5192,14 @@ body.dark .mepTable th {
   .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField > select { width: 100%; min-width: 0; box-sizing: border-box; }
   .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary .teamFieldLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* Urlaubsübersicht am Handy: Name, Anspruch, genommen und Rest passen ohne Wischen
+   auf den Bildschirm; der Name bleibt beim seitlichen Wischen stehen. */
+@media screen and (max-width: 640px) {
+  body #vacationTable th,
+  body #vacationTable td { padding: 6px 8px; font-size: .85rem; }
+  body #vacationTable th:first-child,
+  body #vacationTable td:first-child { position: sticky; left: 0; z-index: 1; min-width: 92px; background: var(--card, #f4f4f4); }
+  body.dark #vacationTable th:first-child,
+  body.dark #vacationTable td:first-child { background: var(--card, #1c1f24); }
+}
