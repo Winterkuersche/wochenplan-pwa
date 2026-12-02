@@ -71,10 +71,49 @@
         // read confirms the same base revision and current editing permission.
         if (remote.can_edit) dirtyDuringWork = true;
         setMode("draft", remote.can_edit ? "Lokale Änderungen warten auf die Online-Sicherung." : "Lokaler Vorschlag: noch nicht im gemeinsamen Plan.");
+      } else if (signature && previous?.payload && previous.revision !== remote.revision && remote.can_edit &&
+                 await reconcile(remote, remoteSignature, previous, signature, thisEpoch)) {
+        // reconcile() hat den Zustand gesetzt: zusammengeführt oder wartet auf eine freie Eingabe.
       } else {
+        if (epoch !== thisEpoch) return;
         linked = false;
         setMode("compare", "Gerät und Filialplan unterscheiden sich. Sichere deinen Entwurf und wähle den gewünschten Stand.");
       }
+    }
+    // Der Filialplan ist neuer als der zuletzt bekannte Stand und das Gerät hat eigene,
+    // noch nicht gesicherte Änderungen (oder gerade eine offene Eingabe). Statt sofort eine
+    // Entscheidung zu verlangen, werden Änderungen zusammengeführt, die sich nicht berühren.
+    // Rückgabe true = Zustand gesetzt; false = echter Konflikt, der Aufrufer fragt nach.
+    async function reconcile(remote, remoteSignature, previous, signature, thisEpoch) {
+      const local = snapshot();
+      let result;
+      try { result = root.WochenplanProposals.rebase(previous.payload, local, remote.payload); } catch (_) { return false; }
+      if (result.status === "conflict") return false;
+      const wait = () => {
+        linked = false;
+        setMode("draft", "Neuer Filialstand wird eingespielt, sobald deine Eingabe abgeschlossen ist.");
+        return true;
+      };
+      if (!result.matchesLocal) {
+        // Der Filialplan enthält fremde Änderungen: Das Gerät bekommt Filialstand plus eigene Änderungen.
+        if (!options.applyRemoteSnapshot) return false;
+        if (options.canAutoApply?.() === false) return wait();
+        if (signature !== await fingerprint(snapshot())) { if (epoch !== thisEpoch) return true; return wait(); }
+        if (epoch !== thisEpoch) return true;
+        if (options.canAutoApply?.() === false) return wait();
+        options.applyRemoteSnapshot(result.payload);
+      }
+      const current = await fingerprint(snapshot());
+      if (epoch !== thisEpoch) return true;
+      // Ab hier ist der neue Filialstand die Grundlage; eigene Änderungen gelten als offener Entwurf.
+      remember(remote.revision, remoteSignature, remote.payload);
+      if (current === remoteSignature) {
+        setMode("synced", "Gemeinsamer Plan ist aktuell. Änderungen werden online gesichert.");
+      } else {
+        dirtyDuringWork = true;
+        setMode("draft", "Lokale Änderungen warten auf die Online-Sicherung.");
+      }
+      return true;
     }
     async function refresh() {
       if (!state.user || state.busy || disposed) return;

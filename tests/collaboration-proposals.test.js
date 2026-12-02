@@ -44,3 +44,61 @@ test('pending indicators target only affected shifts, new days and absence days'
  assert.equal(changes.some(c=>model.affectsCell(c,'2026-10-20','b')),false);
  assert.equal(changes.some(c=>model.affectsCell(c,'2026-10-19','a')),false);
 });
+
+// --- rebase: eigene Änderungen auf einen neueren Filialstand setzen -------------------
+{
+  const { loadScripts } = require('./test-helpers');
+  const P = loadScripts(['collaboration-proposals.js'], {}).WochenplanProposals;
+  const make = (schedule, absences = []) => ({ backupVersion: 2, storage: {
+    wochenplan_master_v10: { employees: [{ id: 'one' }] },
+    wochenplan_plan_v10: { weekFrom: '2026-10-19', schedule, absences },
+    wochenplan_ui_v10: { currentView: 'week' } } });
+  const plan = (result) => JSON.parse(JSON.stringify(result.payload.storage.wochenplan_plan_v10));
+
+  test('rebase keeps both sides when they touch different cells', () => {
+    const base = make({ d1: { one: { code: 'F4' } } });
+    const local = make({ d1: { one: { code: 'F4' } }, d2: { one: { code: 'MINE' } } });
+    const remote = make({ d1: { one: { code: 'F4' } }, d3: { one: { code: 'REMOTE' } } });
+    const result = P.rebase(base, local, remote);
+    assert.equal(result.status, 'merged');
+    assert.equal(result.matchesLocal, false);
+    assert.deepEqual(plan(result).schedule, { d1: { one: { code: 'F4' } }, d2: { one: { code: 'MINE' } }, d3: { one: { code: 'REMOTE' } } });
+    assert.equal(result.payload.storage.wochenplan_ui_v10.currentView, 'week', 'der Filialstand bleibt ein vollständiger Stand');
+  });
+
+  test('rebase treats changes the shared plan already contains as done', () => {
+    const base = make({ d1: { one: { code: 'F4' } } });
+    const remote = make({ d1: { one: { code: 'F4' } }, d2: { one: { code: 'A' } } });
+    const local = make({ d1: { one: { code: 'F4' } }, d2: { one: { code: 'A' } }, d3: { one: { code: 'B' } } });
+    const result = P.rebase(base, local, remote);
+    assert.equal(result.status, 'merged');
+    assert.equal(result.matchesLocal, true, 'das Gerät hat schon den zusammengeführten Stand');
+    assert.equal(result.changes.length, 1);
+    const same = P.rebase(base, remote, remote);
+    assert.equal(same.status, 'contained');
+    assert.equal(same.matchesLocal, true);
+  });
+
+  test('rebase reports a conflict when both sides changed the same shift differently', () => {
+    const base = make({ d1: { one: { code: 'F4' } } });
+    assert.equal(P.rebase(base, make({ d1: { one: { code: 'F5' } } }), make({ d1: { one: { code: 'F6' } } })).status, 'conflict');
+    // Löschen gegen Ändern ist ebenfalls ein Konflikt.
+    assert.equal(P.rebase(base, make({ d1: {} }), make({ d1: { one: { code: 'F6' } } })).status, 'conflict');
+    // Listen wie Abwesenheiten gelten als Ganzes: zwei verschiedene Änderungen werden nicht geraten.
+    const sick = [{ id: 'a', employeeId: 'one', type: 'sick', from: 'd1', to: 'd1' }];
+    const vacation = [{ id: 'b', employeeId: 'one', type: 'vacation', from: 'd5', to: 'd5' }];
+    assert.equal(P.rebase(make({}), make({}, sick), make({}, vacation)).status, 'conflict');
+  });
+
+  test('rebase carries a local deletion and a local absence over to the newer plan', () => {
+    const base = make({ d1: { one: { code: 'F4' } }, d2: { one: { code: 'F4' } } });
+    const sick = [{ id: 'a', employeeId: 'one', type: 'sick', from: 'd1', to: 'd1' }];
+    const local = make({ d1: {}, d2: { one: { code: 'F4' } } }, sick);
+    const remote = make({ d1: { one: { code: 'F4' } }, d2: { one: { code: 'L5' } } });
+    const result = P.rebase(base, local, remote);
+    assert.equal(result.status, 'merged');
+    assert.equal(plan(result).schedule.d1?.one, undefined, 'die gelöschte Schicht bleibt gelöscht');
+    assert.equal(plan(result).schedule.d2.one.code, 'L5');
+    assert.deepEqual(plan(result).absences, sick);
+  });
+}

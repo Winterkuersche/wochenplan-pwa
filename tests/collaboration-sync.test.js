@@ -272,3 +272,83 @@ test('proposal review attaches timestamps to the matching open shift and isolate
  assert.equal(legacy.visible[0].status,'rejected');
  assert.deepEqual(Array.from(legacy.visible[0].indices),[1]);
 });
+
+// --- Zusammenführen statt Nachfragen -------------------------------------------------
+const day=(f,iso)=>f.local.storage.wochenplan_plan_v10.schedule[iso];
+const remoteDay=(f,iso)=>f.record.payload.storage.wochenplan_plan_v10.schedule[iso];
+function manualTimers(f){const timers=new Map();let next=0;f.ctx.setTimeout=fn=>{timers.set(++next,fn);return next;};f.ctx.clearTimeout=id=>timers.delete(id);return timers;}
+async function runSave(f,timers){const written=new Promise(resolve=>f.beforeSave(resolve));[...timers.values()].at(-1)();await written;await new Promise(resolve=>setImmediate(resolve));}
+
+test('a save whose answer got lost does not turn later edits into a conflict',async t=>{
+ const f=setup(t),timers=manualTimers(f);await f.c.setUser({id:'u'});await f.c.select('b');
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'A'}};
+ // Der Server speichert, aber die Antwort kommt auf dem Handy nie an.
+ f.beforeSave(()=>{throw Error('offline');});
+ await assert.rejects(f.c.save());assert.equal(f.writes,1);assert.equal(f.record.revision,2);
+ f.beforeSave(null);
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-21']={one:{code:'B'}};
+ await f.c.refresh();
+ assert.equal(f.c.status.mode,'draft','eigene Folgeänderung ist ein Entwurf, kein Konflikt');
+ assert.equal(timers.size,1,'der Entwurf wird von selbst gesichert');
+ await runSave(f,timers);
+ assert.equal(f.writes,2);assert.equal(f.record.revision,3);
+ assert.equal(remoteDay(f,'2026-10-20').one.code,'A');assert.equal(remoteDay(f,'2026-10-21').one.code,'B');
+ assert.equal(f.adopted,null,'das Gerät musste nichts übernehmen');
+});
+test('a lost answer without further edits simply becomes synced',async t=>{
+ const f=setup(t);await f.c.setUser({id:'u'});await f.c.select('b');
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'A'}};
+ f.beforeSave(()=>{throw Error('offline');});await assert.rejects(f.c.save());f.beforeSave(null);
+ await f.c.refresh();assert.equal(f.c.status.mode,'synced');assert.equal(f.writes,1);
+});
+test('unrelated changes from another device are merged with the own draft',async t=>{
+ const f=setup(t,{auto:true}),timers=manualTimers(f);await f.c.setUser({id:'u'});
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'MINE'}};
+ f.record.revision=2;f.record.payload.storage.wochenplan_plan_v10.schedule['2026-10-22']={one:{code:'REMOTE'}};
+ await f.c.refresh();
+ assert.equal(f.c.status.mode,'draft');
+ assert.equal(day(f,'2026-10-20').one.code,'MINE');assert.equal(day(f,'2026-10-22').one.code,'REMOTE');
+ assert.equal(day(f,'2026-10-19').one.code,'F4');
+ await runSave(f,timers);
+ assert.equal(f.record.revision,3);
+ assert.equal(remoteDay(f,'2026-10-20').one.code,'MINE');assert.equal(remoteDay(f,'2026-10-22').one.code,'REMOTE');
+});
+test('a merge waits while an input is open and never overwrites it',async t=>{
+ const f=setup(t,{auto:true}),timers=manualTimers(f);await f.c.setUser({id:'u'});
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'MINE'}};
+ f.record.revision=2;f.record.payload.storage.wochenplan_plan_v10.schedule['2026-10-22']={one:{code:'REMOTE'}};
+ f.canApply(false);await f.c.refresh();
+ assert.equal(f.c.status.mode,'draft');assert.match(f.c.status.message,/sobald deine Eingabe abgeschlossen ist/);
+ assert.equal(f.adopted,null);assert.equal(timers.size,0,'ohne neue Grundlage wird nichts hochgeladen');assert.equal(f.writes,0);
+ assert.equal(day(f,'2026-10-22'),undefined);
+ f.canApply(true);await f.c.refresh();
+ assert.equal(day(f,'2026-10-20').one.code,'MINE');assert.equal(day(f,'2026-10-22').one.code,'REMOTE');assert.equal(timers.size,1);
+});
+test('a clean device with an open input waits for the newer shared plan instead of asking',async t=>{
+ const f=setup(t,{auto:true});await f.c.setUser({id:'u'});f.canApply(false);
+ f.record.revision=2;f.record.payload=payload('F6');await f.c.refresh();
+ assert.equal(f.c.status.mode,'draft');assert.equal(f.adopted,null);
+ // Die Eingabe wird gespeichert und betrifft einen anderen Tag: beides bleibt erhalten.
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'MINE'}};
+ f.canApply(true);await f.c.refresh();
+ assert.equal(day(f,'2026-10-19').one.code,'F6');assert.equal(day(f,'2026-10-20').one.code,'MINE');
+ assert.notEqual(f.c.status.mode,'compare');
+});
+test('different changes to the same shift still ask the user',async t=>{
+ const f=setup(t,{auto:true});await f.c.setUser({id:'u'});f.set('F5');
+ f.record.revision=2;f.record.payload=payload('F6');await f.c.refresh();
+ assert.equal(f.c.status.mode,'compare');assert.equal(f.adopted,null);assert.equal(f.writes,0);
+ assert.equal(day(f,'2026-10-19').one.code,'F5');
+});
+test('without edit rights nothing is merged or uploaded',async t=>{
+ const f=setup(t,{auto:true,editable:false});await f.c.setUser({id:'u'});
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'MINE'}};
+ f.record.revision=2;f.record.payload.storage.wochenplan_plan_v10.schedule['2026-10-22']={one:{code:'REMOTE'}};
+ await f.c.refresh();assert.equal(f.c.status.mode,'compare');assert.equal(f.adopted,null);assert.equal(f.writes,0);
+});
+test('a device that cannot apply a merged plan keeps asking',async t=>{
+ const f=setup(t);await f.c.setUser({id:'u'});await f.c.select('b');
+ f.local.storage.wochenplan_plan_v10.schedule['2026-10-20']={one:{code:'MINE'}};
+ f.record.revision=2;f.record.payload.storage.wochenplan_plan_v10.schedule['2026-10-22']={one:{code:'REMOTE'}};
+ await f.c.refresh();assert.equal(f.c.status.mode,'compare');assert.equal(f.writes,0);
+});

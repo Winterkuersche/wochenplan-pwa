@@ -42,6 +42,25 @@
     }
     return result;
   }
+  // Führt die eigenen, noch nicht gesicherten Änderungen eines Geräts mit einem neueren
+  // Filialstand zusammen. base = letzter gemeinsam bekannter Stand, local = Gerät,
+  // remote = Filialplan. Änderungen, die der Filialplan schon enthält (z. B. weil die
+  // Antwort auf das eigene Speichern verloren ging), gelten als erledigt. Berührt beides
+  // dieselbe Stelle unterschiedlich, wird nichts zusammengeführt.
+  function rebase(base, local, remote) {
+    const changes = diff(clean(base), clean(local));
+    const cleanRemote = clean(remote);
+    const contained = c => { const value = at(cleanRemote, c.path); return c.after_exists ? equal(value, c.after) : value === undefined; };
+    const open = changes.filter(c => !contained(c));
+    if (conflicts(cleanRemote, open).length) return { status: "conflict", changes: open };
+    let merged;
+    try { merged = apply(remote, open); } catch (_) { return { status: "conflict", changes: open }; }
+    // Sicherung: Jede eigene Änderung muss im Ergebnis stehen, sonst lieber nachfragen.
+    const result = clean(merged);
+    const kept = changes.every(c => { const value = at(result, c.path); return c.after_exists ? equal(value, c.after) : value === undefined; });
+    if (!kept) return { status: "conflict", changes: open };
+    return { status: open.length ? "merged" : "contained", payload: merged, changes: open, matchesLocal: equal(result, clean(local)) };
+  }
   function affectsCell(change, day, employee) {
     const p = change.path || [];
     if (p[1] !== "wochenplan_plan_v10") return false;
@@ -94,5 +113,5 @@
     return { visible, leftoverIndices };
   }
   const pending = proposal => items(proposal).filter(item => item.status === "pending").map(item => item.change);
-  root.WochenplanProposals = Object.freeze({ equal, clean, diff: (a, b) => diff(clean(a), clean(b)), conflicts, apply, affectsCell, items, pending, reviewItems });
+  root.WochenplanProposals = Object.freeze({ equal, clean, diff: (a, b) => diff(clean(a), clean(b)), conflicts, apply, rebase, affectsCell, items, pending, reviewItems });
 })(typeof window === "undefined" ? globalThis : window);
