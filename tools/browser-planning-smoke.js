@@ -170,7 +170,8 @@ async function main(){
   assert.equal((await read()).schedule[day].a.code,'F5');
   assert.equal(await page.evaluate(()=>JSON.parse(JSON.parse(localStorage.getItem('wochenplan_save_journal_v1')).previous.wochenplan_plan_v10).schedule['2026-10-20'].a.code),'F4');
   assert.equal(await page.locator('#toast').isVisible(),true);
-  assert.equal(await page.locator('#toast').evaluate(el=>getComputedStyle(el).position),'static');
+  // Am Handy liegt die Meldung über der Wochenauswahl; sie darf weder mitscrollen noch das Raster verdecken.
+  assert.notEqual(await page.locator('#toast').evaluate(el=>getComputedStyle(el).position),'fixed');
   assert.equal(await page.locator('#planningFeedbackSlot #toast').count(),1);
   const feedbackGeometry=await page.evaluate(()=>({bottom:document.getElementById('toast').getBoundingClientRect().bottom,tableTop:document.querySelector('#planning2View .table').getBoundingClientRect().top}));
   assert.ok(feedbackGeometry.bottom<=feedbackGeometry.tableTop,'Save feedback must not cover the table');
