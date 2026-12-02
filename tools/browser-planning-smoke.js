@@ -205,6 +205,12 @@ async function main(){
   // Automatische Vorschläge sind abgeschaltet: kein Schalter, keine Vorschlagsknöpfe im Raster.
   assert.equal(await page.locator('#planningSuggestionsToggle').count(),0);
   assert.equal(await page.locator('[data-targeted-day]').count(),0);
+  // Tagesbild: Tag antippen zeigt einen Balken pro eingeplanter Person und ändert nichts am Plan.
+  const beforeDayTimeline=JSON.stringify(await read());
+  await page.locator('[data-day-timeline="'+day+'"]').click();assert.equal(await page.locator('#dayTimelineOverlay').isVisible(),true);
+  assert.ok(await page.locator('#dayTimelineBody .dayTimelineBar').count()>0);assert.match(await page.locator('#dayTimelineTitle').innerText(),/Tagesbild · Di 20\.10\./);
+  await page.keyboard.press('Escape');assert.equal(await page.locator('#dayTimelineOverlay').isVisible(),false);
+  assert.equal(JSON.stringify(await read()),beforeDayTimeline);
   await page.locator('#btnDataPanel').click();await page.locator('[data-data-target="cloudTitle"]').click();
   assert.equal(await page.locator('#cloudTitle').evaluate(el=>document.activeElement===el),true);await page.locator('#btnCloseData').click();
   // Same-browser stale editor: a newer journaled save must not be lost.

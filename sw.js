@@ -23,6 +23,7 @@ const APP_FILES = [
   "./contract-models.js",
   "./absences.js",
   "./planning2-domain-helpers.js",
+  "./planning2-day-timeline.js",
   "./planning2-targeted-suggestions.js",
   "./planning2-data-adapter.js",
   "./planning2-carryover.js",
