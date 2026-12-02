@@ -25,6 +25,7 @@ const APP_FILES = [
   "./planning2-domain-helpers.js",
   "./planning2-day-timeline.js",
   "./planning2-week-copy.js",
+  "./planning2-absence-cover.js",
   "./planning2-targeted-suggestions.js",
   "./planning2-data-adapter.js",
   "./planning2-carryover.js",

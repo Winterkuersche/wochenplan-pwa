@@ -221,6 +221,26 @@ async function main(){
   assert.deepEqual(afterWeekCopy.schedule[day],beforeWeekCopy.schedule[day],'Die Quellwoche bleibt unverändert');
   assert.match(await page.locator('#toast').innerText(),/nach 26\.10\.–31\.10\. kopiert/);
   await page.locator('#planningUndo').click();assert.deepEqual(await read(),beforeWeekCopy);await week();
+  // Ersatz bei Ausfall: Krank auf eine geplante Schicht bietet freie Personen an; Übernehmen trägt dieselbe Schicht ein.
+  const storageBeforeCover=await page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+  const lostShift=(await read()).schedule['2026-10-21'].b;
+  await cell('b','2026-10-21').click();await page.locator('#editorOverlay [data-quick="K"]').click();await page.locator('#saveCustom').click();
+  assert.equal(await page.locator('#coverOverlay').isVisible(),true);assert.match(await page.locator('#coverTitle').innerText(),/Ersatz für Test Beta/);
+  assert.ok((await page.locator('#coverSub').innerText()).startsWith('Mi 21.10. · '+lostShift.start+'–'+lostShift.end));
+  assert.match(await page.locator('#coverList .coverRow').first().innerText(),/Test Alpha/,'Teilzeit mit offenen Wochenstunden steht vor GFB');
+  assert.equal(await page.locator('#coverList .coverRow').count(),2);
+  await page.locator('[data-cover-apply]').first().click();assert.equal(await page.locator('#coverOverlay').isVisible(),false);
+  const coveredPlan=await read();
+  // Die Speicherregeln dürfen den Beginn anpassen (08:55 nur für den Öffner laut Vortag); das Ende bleibt.
+  assert.equal(coveredPlan.schedule['2026-10-21'].a.type,'shift');assert.equal(coveredPlan.schedule['2026-10-21'].a.end,lostShift.end);
+  assert.equal(coveredPlan.schedule['2026-10-21'].b,undefined);assert.ok(coveredPlan.absences.some(item=>item.employeeId==='b'&&item.type==='sick'&&item.from==='2026-10-21'));
+  assert.match(await page.locator('#toast').innerText(),/Test Alpha übernimmt die Schicht/);
+  await page.locator('#planningUndo').click();assert.equal((await read()).schedule['2026-10-21'].a,undefined,'Rückgängig nimmt nur den Ersatz zurück');
+  // Ohne Schicht am Tag öffnet sich keine Ersatzsuche.
+  await cell('c','2026-10-22').click();await page.locator('#editorOverlay [data-quick="K"]').click();await page.locator('#saveCustom').click();
+  assert.equal(await page.locator('#coverOverlay').isVisible(),false);
+  await page.evaluate(data=>{localStorage.clear();for(const [key,value] of Object.entries(JSON.parse(data)))localStorage.setItem(key,value)},storageBeforeCover);
+  await page.reload();await ready();await week();
   await page.locator('#btnDataPanel').click();await page.locator('[data-data-target="cloudTitle"]').click();
   assert.equal(await page.locator('#cloudTitle').evaluate(el=>document.activeElement===el),true);await page.locator('#btnCloseData').click();
   // Same-browser stale editor: a newer journaled save must not be lost.

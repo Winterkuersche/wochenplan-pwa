@@ -306,7 +306,7 @@ let editorReturnFocus=null;
 function formatPlanning2EditorDay(dayIso){const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayIso||''));if(!match)return String(dayIso||'');const weekday=['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(Date.UTC(+match[1],+match[2]-1,+match[3])).getUTCDay()];return `${weekday} ${match[3]}.${match[2]}.`;}
 function openEditor(eid,dayIso,name,existing,options={}){editorReturnFocus=document.activeElement;clearPlanning2Feedback();closePlanning2QuickMenus();document.getElementById('editorMoreOptions').open=false;let currentPlan=options.plan||getTestPlan(),currentAbsence=absence(currentPlan,eid,dayIso);editing={eid,dayIso,name,existing,plan:options.plan?clone(options.plan):undefined,onCommit:options.onCommit,beforePlan:clone(currentPlan),previousAbsence:currentAbsence?clone(currentAbsence):null,sharedContext:planning2SharedContext()};let currentMaster=planning2Data.readMaster(),baselineResult=comparePlanEntryToMonthlyBaseline(dayIso,eid,baselineState(currentPlan,currentMaster.employees)),baselineDetail=document.getElementById('baselineDetail');if(baselineResult.hasBaseline){let change=baselineResult.change;baselineDetail.hidden=false;baselineDetail.innerHTML='<b>Aktuell</b> '+baselineEntryLabel(change.current)+'<br><b>Basisplan</b> '+baselineEntryLabel(change.baseline)+'<br><b>Änderung</b> '+formatMonthlyPlanChangeDescription(change)}else baselineDetail.hidden=true;document.getElementById('editorTitle').textContent=name||'Mitarbeiter';document.getElementById('editorSub').textContent=formatPlanning2EditorDay(dayIso)+(existing||currentAbsence?' · vorhandener Eintrag':'');let type=currentAbsence?(currentAbsence.type==='sick'?'K':'U'):existing?.type==='external-help'?'AH':existing?.code==='G'?'G':existing?.type==='shift'&&existing.start?'FLEX':'';document.getElementById('editType').value=type;document.getElementById('editCheckout').value=existing?.end==='19:10'?'19:10':'19:00';document.getElementById('editAbsenceFrom').value=currentAbsence?.from||dayIso;document.getElementById('editAbsenceTo').value=currentAbsence?.to||dayIso;let startSelect=document.getElementById('editStart'),existingStart=existing?.start||'09:00';if(existingStart==='08:55'&&![...startSelect.options].some(option=>option.value==='08:55')){let option=document.createElement('option');option.value='08:55';option.textContent='08:55 (automatisch)';startSelect.appendChild(option)}startSelect.value=existingStart;let worked=Number(existing?.minutes);if(!Number.isFinite(worked)&&existing?.start&&existing?.end)worked=getWorkedMinutesFromRange(existing.start,existing.end,Number(existing.pause ?? existing.breakMinutes ?? 0));setEditorWorkMinutes(Number.isFinite(worked)&&worked?worked:360);document.getElementById('editSixBreak').value=worked===360&&Number(existing?.pause ?? existing?.breakMinutes ?? 0)>getBusinessRequiredBreakMinutes(existing?.start||'09:00',addMinutesToHHMM(existing?.start||'09:00',360))?'break':'none';document.getElementById('editBranch').value=existing?.branch||'';document.getElementById('editLastShift').hidden=!getPlanning2LastWorkShift();document.getElementById('copyEntry').hidden=!isPlanning2ManualWorkShift(existing);document.getElementById('moveEntry').hidden=!isPlanning2ManualWorkShift(existing);document.getElementById('swapEntry').hidden=!isPlanning2ManualWorkShift(existing);let favorites=getPlanning2PersonalShiftFavorites(currentPlan.schedule,eid,3),favoritesEl=document.getElementById('editFavorites');favoritesEl.hidden=!favorites.length;favoritesEl.innerHTML=favorites.map((item,index)=>'<button type="button" data-favorite="'+index+'">★ '+escapePlanning2Html(planning2ShiftLabel(item.entry))+'</button>').join('');favoritesEl.onclick=event=>{let button=event.target.closest('[data-favorite]');if(button){let value=favorites[Number(button.dataset.favorite)]?.entry;if(value){applyPlanning2ManualShift(editing.plan||currentPlan,eid,dayIso,value);persist(editing.plan||currentPlan,'Favorit eingetragen')}}};syncEditorFields(type);updatePlanning2EditorInfo();configurePlanning2ProposalEditor();fillSpecialWorkEditor(existing,dayIso,currentAbsence);document.getElementById('editorOverlay').classList.remove('hidden');document.getElementById('editorOverlay').setAttribute('aria-hidden','false');document.getElementById('closeEditor').focus?.({preventScroll:true})}
 function closeEditor(){if(editing?.proposalBusy)return;clearPlanning2Feedback();editing=null;document.getElementById('editorOverlay').classList.add('hidden');document.getElementById('editorOverlay').setAttribute('aria-hidden','true');if(editorReturnFocus?.isConnected)editorReturnFocus.focus?.({preventScroll:true})}
-function saveCustom(){if(!editing||!document.getElementById('editType').value)return;let plan=editing.plan||getTestPlan(),type=document.getElementById('editType').value;if(type==='U'||type==='K'){let from=document.getElementById('editAbsenceFrom').value,to=document.getElementById('editAbsenceTo').value;if(!from||!to||to<from){alert('Bitte gültigen Von–Bis-Zeitraum wählen.');return}try{setAbsenceRange(plan,editing.eid,from,to,type==='U'?'vacation':'sick',editing.previousAbsence)}catch(error){toast(error.message);return}persist(plan,type==='U'?'Urlaub eingetragen':'Krank eingetragen');return}if(type==='L'){let start=document.getElementById('editStart').value,end=document.getElementById('editCheckout').value,entry=makeShift('L',start,end,'late');if(entry)applyPlanning2ManualShift(plan,editing.eid,editing.dayIso,entry);persist(plan,'Schicht gespeichert');return}if(type==='G'){let entry=buildFullShiftEntry(document.getElementById('editCheckout').value==='19:10');if(entry)applyPlanning2ManualShift(plan,editing.eid,editing.dayIso,entry);persist(plan,'Schicht gespeichert');return}let entry=buildEditorDurationEntry();if(!entry){alert('Start und Arbeitszeit entsprechen nicht den Schichtregeln.');return}if(type==='AH'){let branch=document.getElementById('editBranch').value.trim(),span=diffMinutesBetweenHHMM(entry.start,entry.end);clearDay(plan,editing.eid,editing.dayIso);plan.schedule[editing.dayIso]=plan.schedule[editing.dayIso]||{};plan.schedule[editing.dayIso][editing.eid]={type:'external-help',status:'external',label:'AH',branch,externalHelp:true,start:entry.start,end:entry.end,pause:span-entry.minutes,breakMinutes:span-entry.minutes,minutes:entry.minutes};persist(plan,'AH eingetragen');return}applyPlanning2ManualShift(plan,editing.eid,editing.dayIso,entry);persist(plan,'Schicht gespeichert')}
+function saveCustom(){if(!editing||!document.getElementById('editType').value)return;let plan=editing.plan||getTestPlan(),type=document.getElementById('editType').value;if(type==='U'||type==='K'){let from=document.getElementById('editAbsenceFrom').value,to=document.getElementById('editAbsenceTo').value;if(!from||!to||to<from){alert('Bitte gültigen Von–Bis-Zeitraum wählen.');return}let coverRequest=type==='K'&&!editing.onCommit&&!editing.plan&&!isPlanning2ProposalEditor()?{employeeId:editing.eid,name:editing.name,lost:collectPlanning2LostShifts(plan,editing.eid,from,to)}:null;try{setAbsenceRange(plan,editing.eid,from,to,type==='U'?'vacation':'sick',editing.previousAbsence)}catch(error){toast(error.message);return}if(persist(plan,type==='U'?'Urlaub eingetragen':'Krank eingetragen')&&coverRequest?.lost.length)openPlanning2Cover(coverRequest);return}if(type==='L'){let start=document.getElementById('editStart').value,end=document.getElementById('editCheckout').value,entry=makeShift('L',start,end,'late');if(entry)applyPlanning2ManualShift(plan,editing.eid,editing.dayIso,entry);persist(plan,'Schicht gespeichert');return}if(type==='G'){let entry=buildFullShiftEntry(document.getElementById('editCheckout').value==='19:10');if(entry)applyPlanning2ManualShift(plan,editing.eid,editing.dayIso,entry);persist(plan,'Schicht gespeichert');return}let entry=buildEditorDurationEntry();if(!entry){alert('Start und Arbeitszeit entsprechen nicht den Schichtregeln.');return}if(type==='AH'){let branch=document.getElementById('editBranch').value.trim(),span=diffMinutesBetweenHHMM(entry.start,entry.end);clearDay(plan,editing.eid,editing.dayIso);plan.schedule[editing.dayIso]=plan.schedule[editing.dayIso]||{};plan.schedule[editing.dayIso][editing.eid]={type:'external-help',status:'external',label:'AH',branch,externalHelp:true,start:entry.start,end:entry.end,pause:span-entry.minutes,breakMinutes:span-entry.minutes,minutes:entry.minutes};persist(plan,'AH eingetragen');return}applyPlanning2ManualShift(plan,editing.eid,editing.dayIso,entry);persist(plan,'Schicht gespeichert')}
 function deleteCurrent(){if(!editing)return;let plan=(editing?.plan||getTestPlan());clearDay(plan,editing.eid,editing.dayIso);persist(plan,'Eintrag gelöscht')}
 
 let planning2Transfer=null;
@@ -314,6 +314,74 @@ function planning2TransferResolved(plan,employeeId,dayIso){let employee=(plannin
 function planning2TransferLabel(entry){return entry?.type==='shift'?(entry.start+'–'+entry.end):({vacation:'Urlaub',sick:'Krank',holiday:'Feiertag','external-help':'Aushilfe',off:'Frei',empty:'Frei'})[entry?.type]||'Belegt'}
 function refreshPlanning2Transfer(){if(!planning2Transfer)return;let target=document.getElementById('transferTarget').value,result=preparePlanning2ShiftTransfer({...planning2Transfer,targetEmployeeId:target,resolve:planning2TransferResolved}),employee=(planning2Data.readMaster().employees||[]).find(item=>String(item.id)===String(target)),source=planning2TransferResolved(planning2Transfer.plan,planning2Transfer.sourceEmployeeId,planning2Transfer.isoDate),preview=document.getElementById('transferPreview'),button=document.getElementById('confirmTransfer');planning2Transfer.result=result;button.disabled=!result.ok;preview.textContent=result.ok?(planning2Transfer.mode==='swap'?planning2Transfer.sourceName+': '+planning2TransferLabel(source)+' → '+planning2TransferLabel(result.before.target)+' · '+(employee?.name||'Mitarbeiter')+': '+planning2TransferLabel(result.before.target)+' → '+planning2TransferLabel(source):planning2Transfer.sourceName+': '+planning2TransferLabel(source)+' → frei · '+(employee?.name||'Mitarbeiter')+': frei → '+planning2TransferLabel(source)):result.reason==='TARGET_PROTECTED'?'Geschützter Eintrag ('+planning2TransferLabel(planning2TransferResolved(planning2Transfer.plan,target,planning2Transfer.isoDate))+') wird nicht überschrieben.':result.reason==='TARGET_OCCUPIED'?'Ziel ist bereits belegt. Für zwei Arbeitsschichten bitte „Tauschen“ wählen.':'Diese Auswahl ist nicht möglich.'}
 function openPlanning2Transfer(mode){if(!editing||!isPlanning2ManualWorkShift(editing.existing))return;let master=planning2Data.readMaster(),plan=editing.plan||getTestPlan(),select=document.getElementById('transferTarget');planning2Transfer={mode,plan,isoDate:editing.dayIso,sourceEmployeeId:editing.eid,sourceName:editing.name};select.innerHTML=(master.employees||[]).filter(employee=>String(employee.id)!==String(editing.eid)&&planning2EmployeeActiveInMonth(employee,editing.dayIso.slice(0,7))).map(employee=>'<option value="'+escapePlanning2Html(employee.id)+'">'+escapePlanning2Html(employee.name||'Mitarbeiter')+'</option>').join('');document.getElementById('transferTitle').textContent=mode==='swap'?'Schichten tauschen':'Schicht verschieben';document.getElementById('transferSub').textContent=editing.dayIso+' · Vorschau vor Bestätigung';closeEditor();document.getElementById('transferOverlay').classList.remove('hidden');document.getElementById('transferOverlay').setAttribute('aria-hidden','false');refreshPlanning2Transfer()}
+let planning2Cover=null;
+function collectPlanning2LostShifts(plan,employeeId,from,to){
+  let lost=[];
+  for(let dayIso=from;dayIso<=to&&lost.length<14;dayIso=shiftDayIso(dayIso,1)){let entry=plan.schedule?.[dayIso]?.[employeeId];if(isPlanning2ManualWorkShift(entry)&&entry.start&&entry.end)lost.push({dayIso,entry:clone(entry)})}
+  return lost;
+}
+function getPlanning2CoverPeople(plan,item,absentEmployeeId){
+  let employees=(planning2Data.readMaster().employees||[]).filter(employee=>String(employee.id)!==String(absentEmployeeId)&&planning2EmployeeActiveInMonth(employee,item.dayIso.slice(0,7)));
+  let weekday=new Date(item.dayIso+'T00:00:00Z').getUTCDay()||7,mondayIso=shiftDayIso(item.dayIso,1-weekday),weekIsos=Array.from({length:6},(_,index)=>shiftDayIso(mondayIso,index));
+  return employees.map(employee=>{
+    let today=resolvePlanning2Iso(plan,employee,item.dayIso);
+    if(!today||today.status!=='empty'||today.sourceEntry||today.isHoliday||today.isSunday)return null;
+    let week=weekIsos.map(dayIso=>resolvePlanning2Iso(plan,employee,dayIso)),actual=week.reduce((sum,entry)=>sum+(Number.isFinite(entry?.minutesForMonth)?entry.minutesForMonth:0),0),isGfb=isPlanning2Gfb(employee);
+    let remainingMinutes=isGfb?getPlanning2GfbMonthStatus(plan,employee,new Date(item.dayIso+'T00:00:00')).gfbMonthDifferenceMinutes:mins(employee.target||'0:00')-actual;
+    let availability=typeof validateShiftAgainstEmployeeAvailability==='function'?validateShiftAgainstEmployeeAvailability(employee,item.dayIso,item.entry.start,item.entry.end):null,violation=(availability?.violations||[]).find(entry=>['BEFORE_AVAILABILITY','AFTER_AVAILABILITY','MAX_SHIFT_DURATION'].includes(entry.code));
+    let availabilityNote=!violation?'':violation.code==='BEFORE_AVAILABILITY'?'Laut Verfügbarkeit erst ab '+violation.limit:violation.code==='AFTER_AVAILABILITY'?'Laut Verfügbarkeit nur bis '+violation.limit:'Schicht ist länger als die hinterlegte Höchstdauer';
+    return{id:employee.id,name:employee.name,role:employee.roleKey,isGfb,remainingMinutes,freeDaysLeft:week.filter(entry=>entry?.type!=='shift').length,availabilityNote};
+  }).filter(Boolean);
+}
+function renderPlanning2Cover(){
+  if(!planning2Cover)return;
+  let item=planning2Cover.lost[planning2Cover.index],plan=getTestPlan(),minutes=Number(item.entry.minutes)||0;
+  let candidates=Planning2AbsenceCover.buildPlanning2CoverCandidates({people:getPlanning2CoverPeople(plan,item,planning2Cover.employeeId),shiftMinutes:minutes});
+  planning2Cover.candidates=candidates;
+  document.getElementById('coverTitle').textContent='Ersatz für '+(planning2Cover.name||'Ausfall');
+  document.getElementById('coverSub').textContent=formatPlanning2EditorDay(item.dayIso)+' · '+item.entry.start+'–'+item.entry.end+(minutes?' · '+hm(minutes)+' h':'')+(planning2Cover.lost.length>1?' · Tag '+(planning2Cover.index+1)+' von '+planning2Cover.lost.length:'');
+  let list=document.getElementById('coverList');list.textContent='';
+  if(!candidates.length){let empty=document.createElement('p');empty.className='coverEmpty';empty.textContent='An diesem Tag ist niemand frei. Im Tagesbild siehst du, wer schon da ist und verlängern könnte.';list.appendChild(empty)}
+  candidates.forEach((candidate,index)=>{
+    let row=document.createElement('div');row.className='coverRow coverRow--'+candidate.status;
+    let info=document.createElement('div');info.className='coverInfo';
+    let name=document.createElement('b');name.textContent=candidate.name+(candidate.role?' · '+candidate.role:'');info.appendChild(name);
+    let text=document.createElement('span');text.textContent=[candidate.text,...candidate.notes].join(' · ');info.appendChild(text);
+    row.appendChild(info);
+    if(candidate.status!=='blocked'){let button=document.createElement('button');button.type='button';button.dataset.coverApply=String(index);button.textContent='Übernehmen';button.setAttribute('aria-label',candidate.name+' übernimmt die Schicht');row.appendChild(button)}
+    list.appendChild(row);
+  });
+  document.getElementById('coverNext').hidden=planning2Cover.lost.length<2;
+  document.getElementById('coverNext').textContent=planning2Cover.index+1<planning2Cover.lost.length?'Nächster Tag':'Fertig';
+}
+function openPlanning2Cover(request){
+  if(!window.Planning2AbsenceCover||!request?.lost?.length)return false;
+  planning2Cover={employeeId:request.employeeId,name:request.name,lost:request.lost,index:0,candidates:[]};
+  renderPlanning2Cover();
+  let overlay=document.getElementById('coverOverlay');overlay.classList.remove('hidden');overlay.setAttribute('aria-hidden','false');document.getElementById('closeCover').focus();
+  return true;
+}
+function closePlanning2Cover(){
+  let overlay=document.getElementById('coverOverlay');planning2Cover=null;if(overlay.classList.contains('hidden'))return;
+  overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');
+}
+function advancePlanning2Cover(){
+  if(!planning2Cover)return;
+  if(planning2Cover.index+1<planning2Cover.lost.length){planning2Cover.index+=1;renderPlanning2Cover()}else closePlanning2Cover();
+}
+function applyPlanning2Cover(index){
+  let cover=planning2Cover,candidate=cover?.candidates?.[index];if(!candidate||candidate.status==='blocked')return false;
+  let item=cover.lost[cover.index],before=clone(getTestPlan()),plan=clone(before),employee=(planning2Data.readMaster().employees||[]).find(entry=>String(entry.id)===String(candidate.id));
+  let applied=employee&&applyPlanning2ManualShift(plan,employee.id,item.dayIso,item.entry,{requireEmpty:true,employee});
+  if(!applied?.ok){toast('Der Tag ist inzwischen belegt. Bitte neu wählen.');renderPlanning2Cover();return false}
+  // Beim letzten Tag schließt das Fenster vor dem Speichern, damit die Meldung mit „Rückgängig“ über dem Raster erscheint.
+  let overlay=document.getElementById('coverOverlay'),isLast=cover.index+1>=cover.lost.length;
+  if(isLast){overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true')}
+  editing={eid:employee.id,dayIso:item.dayIso,name:employee.name,existing:null,beforePlan:before};
+  if(!persist(plan,employee.name+' übernimmt die Schicht')){editing=null;if(isLast){overlay.classList.remove('hidden');overlay.setAttribute('aria-hidden','false')}return false}
+  if(isLast)planning2Cover=null;else{planning2Cover=cover;advancePlanning2Cover()}
+  return true;
+}
 let planning2WeekCopy=null;
 function planning2WeekLabel(mondayIso){let saturday=shiftDayIso(mondayIso,5);return mondayIso.slice(8,10)+'.'+mondayIso.slice(5,7)+'.–'+saturday.slice(8,10)+'.'+saturday.slice(5,7)+'.'}
 function runPlanning2WeekCopy(plan,sourceMondayIso,targetMondayIso){
@@ -590,6 +658,12 @@ document.addEventListener?.('keydown',event=>{
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
 });
+document.getElementById('closeCover').onclick=closePlanning2Cover;
+document.getElementById('coverLater').onclick=closePlanning2Cover;
+document.getElementById('coverNext').onclick=advancePlanning2Cover;
+document.getElementById('coverList').onclick=event=>{let button=event.target.closest('[data-cover-apply]');if(button)applyPlanning2Cover(Number(button.dataset.coverApply))};
+document.getElementById('coverOverlay').onclick=event=>{if(event.target.id==='coverOverlay')closePlanning2Cover()};
+document.getElementById('coverOverlay').onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();closePlanning2Cover()}};
 document.getElementById('openWeekCopy').onclick=openPlanning2WeekCopy;
 document.getElementById('closeWeekCopy').onclick=closePlanning2WeekCopy;
 document.getElementById('cancelWeekCopy').onclick=closePlanning2WeekCopy;
