@@ -211,6 +211,16 @@ async function main(){
   assert.ok(await page.locator('#dayTimelineBody .dayTimelineBar').count()>0);assert.match(await page.locator('#dayTimelineTitle').innerText(),/Tagesbild · Di 20\.10\./);
   await page.keyboard.press('Escape');assert.equal(await page.locator('#dayTimelineOverlay').isVisible(),false);
   assert.equal(JSON.stringify(await read()),beforeDayTimeline);
+  // Woche kopieren: nur Arbeitsschichten, nichts überschreiben, vollständig rücknehmbar.
+  const beforeWeekCopy=await read();
+  await page.locator('#openWeekCopy').click();assert.equal(await page.locator('#weekCopyOverlay').isVisible(),true);
+  assert.equal(await page.locator('#weekCopyTarget').inputValue(),'2026-10-26');assert.match(await page.locator('#weekCopyPreview').innerText(),/kopiert/);
+  await page.locator('#confirmWeekCopy').click();assert.equal(await page.locator('#weekCopyOverlay').isVisible(),false);
+  const afterWeekCopy=await read();
+  for(const [employeeId,entry] of Object.entries(beforeWeekCopy.schedule[day])){if(entry.type!=='shift')continue;assert.equal(afterWeekCopy.schedule['2026-10-27'][employeeId].start,entry.start);assert.equal(afterWeekCopy.schedule['2026-10-27'][employeeId].end,entry.end)}
+  assert.deepEqual(afterWeekCopy.schedule[day],beforeWeekCopy.schedule[day],'Die Quellwoche bleibt unverändert');
+  assert.match(await page.locator('#toast').innerText(),/nach 26\.10\.–31\.10\. kopiert/);
+  await page.locator('#planningUndo').click();assert.deepEqual(await read(),beforeWeekCopy);await week();
   await page.locator('#btnDataPanel').click();await page.locator('[data-data-target="cloudTitle"]').click();
   assert.equal(await page.locator('#cloudTitle').evaluate(el=>document.activeElement===el),true);await page.locator('#btnCloseData').click();
   // Same-browser stale editor: a newer journaled save must not be lost.

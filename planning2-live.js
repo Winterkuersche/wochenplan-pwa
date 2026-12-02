@@ -314,6 +314,54 @@ function planning2TransferResolved(plan,employeeId,dayIso){let employee=(plannin
 function planning2TransferLabel(entry){return entry?.type==='shift'?(entry.start+'–'+entry.end):({vacation:'Urlaub',sick:'Krank',holiday:'Feiertag','external-help':'Aushilfe',off:'Frei',empty:'Frei'})[entry?.type]||'Belegt'}
 function refreshPlanning2Transfer(){if(!planning2Transfer)return;let target=document.getElementById('transferTarget').value,result=preparePlanning2ShiftTransfer({...planning2Transfer,targetEmployeeId:target,resolve:planning2TransferResolved}),employee=(planning2Data.readMaster().employees||[]).find(item=>String(item.id)===String(target)),source=planning2TransferResolved(planning2Transfer.plan,planning2Transfer.sourceEmployeeId,planning2Transfer.isoDate),preview=document.getElementById('transferPreview'),button=document.getElementById('confirmTransfer');planning2Transfer.result=result;button.disabled=!result.ok;preview.textContent=result.ok?(planning2Transfer.mode==='swap'?planning2Transfer.sourceName+': '+planning2TransferLabel(source)+' → '+planning2TransferLabel(result.before.target)+' · '+(employee?.name||'Mitarbeiter')+': '+planning2TransferLabel(result.before.target)+' → '+planning2TransferLabel(source):planning2Transfer.sourceName+': '+planning2TransferLabel(source)+' → frei · '+(employee?.name||'Mitarbeiter')+': frei → '+planning2TransferLabel(source)):result.reason==='TARGET_PROTECTED'?'Geschützter Eintrag ('+planning2TransferLabel(planning2TransferResolved(planning2Transfer.plan,target,planning2Transfer.isoDate))+') wird nicht überschrieben.':result.reason==='TARGET_OCCUPIED'?'Ziel ist bereits belegt. Für zwei Arbeitsschichten bitte „Tauschen“ wählen.':'Diese Auswahl ist nicht möglich.'}
 function openPlanning2Transfer(mode){if(!editing||!isPlanning2ManualWorkShift(editing.existing))return;let master=planning2Data.readMaster(),plan=editing.plan||getTestPlan(),select=document.getElementById('transferTarget');planning2Transfer={mode,plan,isoDate:editing.dayIso,sourceEmployeeId:editing.eid,sourceName:editing.name};select.innerHTML=(master.employees||[]).filter(employee=>String(employee.id)!==String(editing.eid)&&planning2EmployeeActiveInMonth(employee,editing.dayIso.slice(0,7))).map(employee=>'<option value="'+escapePlanning2Html(employee.id)+'">'+escapePlanning2Html(employee.name||'Mitarbeiter')+'</option>').join('');document.getElementById('transferTitle').textContent=mode==='swap'?'Schichten tauschen':'Schicht verschieben';document.getElementById('transferSub').textContent=editing.dayIso+' · Vorschau vor Bestätigung';closeEditor();document.getElementById('transferOverlay').classList.remove('hidden');document.getElementById('transferOverlay').setAttribute('aria-hidden','false');refreshPlanning2Transfer()}
+let planning2WeekCopy=null;
+function planning2WeekLabel(mondayIso){let saturday=shiftDayIso(mondayIso,5);return mondayIso.slice(8,10)+'.'+mondayIso.slice(5,7)+'.–'+saturday.slice(8,10)+'.'+saturday.slice(5,7)+'.'}
+function runPlanning2WeekCopy(plan,sourceMondayIso,targetMondayIso){
+  let employees=planning2Data.readMaster().employees||[];
+  return Planning2WeekCopy.copyPlanning2WeekShifts({plan,employees,sourceMondayIso,targetMondayIso,shiftDay:shiftDayIso,resolve:resolvePlanning2Iso,isWorkShift:isPlanning2ManualWorkShift,
+    isActiveOn:(employee,dayIso)=>planning2EmployeeActiveInMonth(employee,dayIso.slice(0,7)),
+    applyShift:(targetPlan,employee,dayIso,entry)=>applyPlanning2ManualShift(targetPlan,employee.id,dayIso,entry,{requireEmpty:true,employee})});
+}
+function refreshPlanning2WeekCopy(){
+  if(!planning2WeekCopy)return;
+  let target=document.getElementById('weekCopyTarget').value,preview=runPlanning2WeekCopy(clone(getTestPlan()),planning2WeekCopy.sourceMondayIso,target),skipped=preview.skippedOccupied+preview.skippedInactive;
+  planning2WeekCopy.preview=preview;
+  let text=preview.sourceShifts===0?'In dieser Woche sind keine Arbeitsschichten eingetragen.':preview.copied===0?'Nichts zu kopieren: In der Zielwoche ist an allen betroffenen Tagen schon etwas eingetragen.':preview.copied+(preview.copied===1?' Schicht wird':' Schichten werden')+' kopiert.'+(skipped?' '+skipped+(skipped===1?' wird':' werden')+' ausgelassen, weil der Tag in der Zielwoche schon belegt, ein Feiertag oder die Person abwesend ist.':'');
+  document.getElementById('weekCopyPreview').textContent=text;
+  document.getElementById('confirmWeekCopy').disabled=preview.copied===0;
+}
+function openPlanning2WeekCopy(){
+  if(planning2SharedContext()?.proposalOnly){toast('Woche kopieren ist nur mit Bearbeitungsrecht möglich.');return false}
+  let week=weeks()[activeWeek];if(!week||!window.Planning2WeekCopy)return false;
+  let sourceMondayIso=iso(week[0]),select=document.getElementById('weekCopyTarget');
+  planning2WeekCopy={sourceMondayIso,returnFocus:document.activeElement,preview:null};
+  select.textContent='';
+  for(let index=1;index<=8;index++){let mondayIso=shiftDayIso(sourceMondayIso,index*7),option=document.createElement('option');option.value=mondayIso;option.textContent=planning2WeekLabel(mondayIso)+(index===1?' (nächste Woche)':'');select.appendChild(option)}
+  document.getElementById('weekCopySub').textContent='Quelle: '+planning2WeekLabel(sourceMondayIso);
+  refreshPlanning2WeekCopy();
+  let overlay=document.getElementById('weekCopyOverlay');overlay.classList.remove('hidden');overlay.setAttribute('aria-hidden','false');select.focus();
+  return true;
+}
+function closePlanning2WeekCopy(){
+  let overlay=document.getElementById('weekCopyOverlay');if(overlay.classList.contains('hidden'))return;
+  overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');
+  let focus=planning2WeekCopy?.returnFocus;planning2WeekCopy=null;if(focus?.isConnected)focus.focus();
+}
+function confirmPlanning2WeekCopy(){
+  if(!planning2WeekCopy)return false;
+  let sourceMondayIso=planning2WeekCopy.sourceMondayIso,targetMondayIso=document.getElementById('weekCopyTarget').value,before=clone(getTestPlan()),plan=clone(before);
+  let result=runPlanning2WeekCopy(plan,sourceMondayIso,targetMondayIso);
+  if(!result.copied){refreshPlanning2WeekCopy();return false}
+  let changedAt=new Date().toISOString();
+  result.cells.forEach(cell=>markMonthlyPlanEntryChanged(cell.dayIso,cell.employeeId,plan,changedAt));
+  if(!saveProductivePlan(plan,before))return false;
+  closePlanning2WeekCopy();
+  let targetDate=new Date(targetMondayIso+'T00:00:00');d=new Date(targetDate.getFullYear(),targetDate.getMonth(),1);
+  let index=weeks().findIndex(week=>iso(week[0])===targetMondayIso);activeWeek=index<0?0:index;
+  render();
+  toast(result.copied+(result.copied===1?' Schicht':' Schichten')+' nach '+planning2WeekLabel(targetMondayIso)+' kopiert','Rückgängig',undoPlanning2Change);
+  return true;
+}
 let planning2DayTimelineReturnFocus=null;
 function openPlanning2DayTimeline(dayIso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(dayIso||''))||!window.Planning2DayTimeline)return false;
@@ -542,6 +590,13 @@ document.addEventListener?.('keydown',event=>{
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
 });
+document.getElementById('openWeekCopy').onclick=openPlanning2WeekCopy;
+document.getElementById('closeWeekCopy').onclick=closePlanning2WeekCopy;
+document.getElementById('cancelWeekCopy').onclick=closePlanning2WeekCopy;
+document.getElementById('confirmWeekCopy').onclick=confirmPlanning2WeekCopy;
+document.getElementById('weekCopyTarget').onchange=refreshPlanning2WeekCopy;
+document.getElementById('weekCopyOverlay').onclick=event=>{if(event.target.id==='weekCopyOverlay')closePlanning2WeekCopy()};
+document.getElementById('weekCopyOverlay').onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();closePlanning2WeekCopy()}};
 document.getElementById('closeDayTimeline').onclick=closePlanning2DayTimeline;
 document.getElementById('dayTimelineOverlay').onclick=event=>{if(event.target.id==='dayTimelineOverlay')closePlanning2DayTimeline()};
 document.getElementById('dayTimelineOverlay').onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();closePlanning2DayTimeline()}};
