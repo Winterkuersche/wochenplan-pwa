@@ -265,6 +265,7 @@ async function main(){
   assert.equal(await b.page.locator('#vacationRequestCancel').isVisible(),false);
   await a.page.locator('#btnCloseData').click();await a.page.locator('#btnViewDay').click(); await a.page.locator('#vacationTabPlanning').click();
   async function enterWish(from,to){
+   await a.page.locator('#vacationTabPlanning').click();
    await a.page.locator('#vacationRequestEmployee').selectOption('test-one');
    await a.page.locator('#vacationRequestFrom').fill(from);await a.page.locator('#vacationRequestTo').fill(to);
    await a.page.locator('#vacationRequestSave').click();
