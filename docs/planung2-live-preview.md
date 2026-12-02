@@ -27,6 +27,10 @@ Vorschlägen; nach dem Einschalten wird nur für eine ausdrücklich gewählte
 Besetzungslücke gerechnet. Übernahme und Rücknahme sind im Browser geprüft.
 Einzelheiten: [filial-alltag-v9.10.md](filial-alltag-v9.10.md).
 
+Seit V9.19.4 ist der Schalter „Vorschläge auf Abruf“ aus der Oberfläche entfernt;
+der Betreiber nutzt die Vorschläge nicht. Der Rechenkern liegt noch im Code und
+wird in späteren Schritten herausgelöst. Besetzungshinweise sind davon nicht betroffen.
+
 Aktuelle Fehler und Abnahmepunkte werden in
 [stability-checklist.md](stability-checklist.md) geführt. MEP-Tabelle und ihre
 Druck-/Exportgestaltung bleiben im aktuellen Auftrag unverändert.
