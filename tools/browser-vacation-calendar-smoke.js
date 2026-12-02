@@ -23,7 +23,7 @@ async function run(context, url, width, engine) {
   const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('wochenplan_plan_v10')));
   await ready(); await page.locator('#btnDataPanel').click();
   await Promise.all([page.waitForEvent('load'), page.locator('#backupFileInput').setInputFiles({ name: 'synthetic-vacation.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture)) })]);
-  await ready(); await page.locator('#btnViewDay').click();
+  await ready(); await page.locator('#btnViewDay').click(); await page.locator('#vacationTabPlanning').click();
   assert.equal(await page.locator('#vacationCalendarYear').inputValue(), '2027');
   assert.equal(await page.locator('#vacationRequestFrom').inputValue(), '2027-01-01');
   await page.evaluate(() => { state.employees[12].activeToMonth = '2026-12'; state.employees[11].activeFromMonth = '2028-01'; WochenplanVacationCalendarPanel.render(); });
@@ -75,7 +75,7 @@ async function run(context, url, width, engine) {
   const original = await read();
   assert.equal(original.vacationCalendar.requests.length, 1);
   assert.deepEqual(original.absences, []); assert.equal(original.schedule['2026-10-20'].p0.code, 'F4'); assert.equal(original.salesByDate['2026-10-20'], 500);
-  await page.reload(); await ready(); await page.locator('#btnViewDay').click();
+  await page.reload(); await ready(); await page.locator('#btnViewDay').click(); await page.locator('#vacationTabPlanning').click();
   assert.equal((await read()).vacationCalendar.requests.length, 1);
   await page.locator('.vacationPerson summary').click();
   await page.locator('#vacationCalendarRequests').getByRole('button', { name: /^Bearbeiten:/ }).first().click();
@@ -103,7 +103,7 @@ async function run(context, url, width, engine) {
   await choosePlanningQuickShift(page, 'F5');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('wochenplan_plan_v10')).schedule['2026-10-20'].p0.code === 'F5');
   assert.equal((await read()).vacationCalendar.requests.length, 13);
-  await page.locator('#btnViewDay').click();
+  await page.locator('#btnViewDay').click(); await page.locator('#vacationTabPlanning').click();
   // Generate the actual downloadable PDF locally, including while offline.
   await page.evaluate(() => { window.originalPdfDelivery = shareOrDownloadPdfBlob; shareOrDownloadPdfBlob = async blob => { window.testPdfBlob = blob; }; });
   await context.setOffline(true);
@@ -170,7 +170,7 @@ async function run(context, url, width, engine) {
   await page.locator('#vacationCalendarExpand').click();
   await page.locator('#vacationCalendarRequests').getByRole('button', { name: /^Löschen:/ }).first().click();
   assert.equal((await read()).vacationCalendar.requests.length, 12);
-  await page.reload(); await ready(); await page.locator('#btnViewDay').click();
+  await page.reload(); await ready(); await page.locator('#btnViewDay').click(); await page.locator('#vacationTabPlanning').click();
   assert.equal((await read()).vacationCalendar.requests.length, 12);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   // Distribution: preview is transient, uses direct U cells, and protects manual wishes.
@@ -219,7 +219,7 @@ async function run(context, url, width, engine) {
   assert.equal(await page.locator('#vacationRequestFrom').inputValue(), originalFrom);
   await page.locator('#vacationRequestTo').fill(originalFrom); await page.locator('#vacationRequestSave').click();
   assert.equal((await read()).vacationCalendar.requests.find(item => item.employeeId === 'p0').to, originalFrom);
-  await page.reload(); await ready(); await page.locator('#btnViewDay').click();
+  await page.reload(); await ready(); await page.locator('#btnViewDay').click(); await page.locator('#vacationTabPlanning').click();
   await page.locator('.vacationDistributionIntro > summary').click(); await page.locator('#vacationDistributionOpen').click();
   assert.equal(await page.locator('.vacationDistributionChoice').count(), 0, 'Adopted and then manually edited wishes are protected on the next run');
   await page.locator('#vacationDistributionCancel').click();

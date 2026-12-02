@@ -5203,3 +5203,15 @@ body.dark .mepTable th {
   body.dark #vacationTable th:first-child,
   body.dark #vacationTable td:first-child { background: var(--card, #1c1f24); }
 }
+
+/* Urlaub: zwei Reiter (laufendes Jahr, Planung) und Jahreswahl der Übersicht. */
+.vacationTabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.vacationTabs button { flex: 1 1 0; min-height: 44px; border: 1px solid var(--line, #cfd4da); border-radius: 12px; background: transparent; color: inherit; font-weight: 700; }
+.vacationTabs button.active { background: #111; color: #fff; border-color: #111; }
+body.dark .vacationTabs button.active { background: #f2f2f2; color: #111; border-color: #f2f2f2; }
+.vacationYearHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vacationYearHead h2 { margin: 0; }
+.vacationYearNav { display: flex; gap: 6px; flex: 0 0 auto; }
+.vacationYearNav button { min-width: 44px; min-height: 44px; border: 1px solid var(--line, #cfd4da); border-radius: 12px; background: transparent; color: inherit; }
+#vacationCurrentPanel[hidden], #vacationPlanningPanel[hidden] { display: none; }
+@media screen and (max-width: 640px) { .vacationYearHead h2 { font-size: 1.25rem; } }

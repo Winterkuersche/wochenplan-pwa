@@ -258,12 +258,12 @@ async function main(){
   // A person selection is navigation, not a pending request. It must not freeze
   // either vacation view on a linked second device after the control loses focus.
   if(await b.page.locator('#dataDialog').isVisible())await b.page.locator('#btnCloseData').click();
-  await b.page.locator('#btnViewDay').click();
+  await b.page.locator('#btnViewDay').click(); await b.page.locator('#vacationTabPlanning').click();
   await b.page.locator('#vacationRequestEmployee').selectOption('test-two');
   await b.page.locator('#vacationRequestEmployee').blur();
   assert.equal(await b.page.evaluate(()=>WochenplanVacationCalendarPanel.hasOpenDraft()),false);
   assert.equal(await b.page.locator('#vacationRequestCancel').isVisible(),false);
-  await a.page.locator('#btnCloseData').click();await a.page.locator('#btnViewDay').click();
+  await a.page.locator('#btnCloseData').click();await a.page.locator('#btnViewDay').click(); await a.page.locator('#vacationTabPlanning').click();
   async function enterWish(from,to){
    await a.page.locator('#vacationRequestEmployee').selectOption('test-one');
    await a.page.locator('#vacationRequestFrom').fill(from);await a.page.locator('#vacationRequestTo').fill(to);
@@ -297,7 +297,7 @@ async function main(){
   await b.page.waitForFunction(stand=>document.getElementById('sharedSummary').textContent.includes(stand),waitingStand,{timeout:25000});
   assert.equal(await b.page.locator('#dataStatus').textContent(),'Filialplan prüfen');
   assert.equal(await b.page.evaluate(()=>localStorage.getItem('wochenplan_plan_v10')),beforeDraft);
-  await b.page.locator('#btnViewDay').click();
+  await b.page.locator('#btnViewDay').click(); await b.page.locator('#vacationTabPlanning').click();
   assert.equal(await b.page.locator('#vacationRequestFrom').inputValue(),'2027-08-02');
   assert.equal(await b.page.evaluate(()=>WochenplanVacationCalendarPanel.hasOpenDraft()),true);
   await b.page.locator('#vacationRequestCancel').click();
