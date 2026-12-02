@@ -110,3 +110,14 @@
   #weekView .dayTimelineAbsent dt { font-weight:700; }
   #weekView .dayTimelineAbsent dd { margin:0; }
 }
+
+/* Woche kopieren */
+@media screen {
+  #weekView .weekTools { display:flex; justify-content:flex-end; margin:8px 0 0; }
+  #weekView .weekTools button { min-height:44px; padding:0 14px; border:1px solid #cdd4dc; border-radius:10px; background:inherit; color:inherit; font-weight:700; }
+  #weekView .weekTools button:disabled { opacity:.45; }
+  #weekView .weekCopyRule { margin:0; font-size:11px; opacity:.8; line-height:1.35; }
+  #weekView #weekCopyOverlay .closeBtn { width:44px; height:44px; flex:0 0 auto; }
+  #weekView #weekCopyOverlay .saveRow button { min-height:44px; }
+  #weekView #weekCopyOverlay .saveRow button:disabled { opacity:.45; }
+}
