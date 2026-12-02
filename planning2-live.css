@@ -73,3 +73,40 @@
   #weekView .planningFeedbackSlot { position:relative; min-height:0; height:0; margin:0; }
   #weekView .planningFeedbackSlot .toast { position:absolute; bottom:4px; left:0; right:0; z-index:30; margin:0; box-shadow:0 6px 18px rgba(0,0,0,.28); }
 }
+
+/* Tagesbild: ein Balken pro Person über den Tag. */
+@media screen {
+  #weekView .day[data-day-timeline] { cursor:pointer; }
+  #weekView .day[data-day-timeline] b::after { content:" ›"; opacity:.55; }
+  #weekView .day[data-day-timeline]:focus-visible { outline:2px solid #2f6fd6; outline-offset:-2px; }
+  #weekView .dayTimelineSheet .closeBtn { width:44px; height:44px; flex:0 0 auto; }
+  #weekView .dayTimeline { margin-top:10px; font-size:12px; }
+  #weekView .dayTimelineAlert { margin:0 0 8px; padding:6px 8px; border-radius:8px; background:rgba(200,40,30,.12); color:#b3261e; font-weight:700; }
+  #weekView .dayTimelineRow, #weekView .dayTimelineAxis { display:grid; grid-template-columns:104px minmax(0,1fr); gap:8px; align-items:center; }
+  #weekView .dayTimelineAxis { grid-template-columns:104px minmax(0,1fr); }
+  #weekView .dayTimelineAxis .dayTimelineTrack { grid-column:2; }
+  #weekView .dayTimelineRow { min-height:40px; border-top:1px solid rgba(128,138,150,.25); }
+  #weekView .dayTimelineName { min-width:0; line-height:1.25; }
+  #weekView .dayTimelineName b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #weekView .dayTimelineName span { display:block; font-size:10px; opacity:.75; }
+  #weekView .dayTimelineTrack { position:relative; height:24px; }
+  #weekView .dayTimelineTicks { height:16px; }
+  #weekView .dayTimelineTick { position:absolute; top:0; transform:translateX(-50%); font-size:10px; opacity:.7; }
+  #weekView .dayTimelineLine { position:absolute; top:-8px; bottom:-8px; width:1px; background:rgba(128,138,150,.22); }
+  #weekView .dayTimelineGap { position:absolute; top:-8px; bottom:-8px; background:rgba(200,40,30,.16); }
+  #weekView .dayTimelineBar { position:absolute; top:3px; bottom:3px; border-radius:6px; }
+  #weekView .dayTimelineBar--early { background:#3d9a78; }
+  #weekView .dayTimelineBar--late { background:#7868c9; }
+  #weekView .dayTimelineBar--full { background:#3b78c4; }
+  #weekView .dayTimelineBar--special { top:8px; bottom:8px; background:repeating-linear-gradient(45deg,#c98a1c,#c98a1c 4px,#e2b55a 4px,#e2b55a 8px); }
+  #weekView .dayTimelineStaffing .dayTimelineName { font-weight:700; }
+  #weekView .dayTimelineCount { position:absolute; top:3px; bottom:3px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; border-right:1px solid rgba(255,255,255,.7); }
+  #weekView .dayTimelineCount--ok { background:#3d8f5a; }
+  #weekView .dayTimelineCount--single { background:#c98a1c; }
+  #weekView .dayTimelineCount--none { background:#b3261e; }
+  #weekView .dayTimelineEmpty { margin:10px 0; opacity:.8; }
+  #weekView .dayTimelineAbsent { margin:10px 0 0; padding-top:8px; border-top:1px solid rgba(128,138,150,.25); display:grid; gap:4px; }
+  #weekView .dayTimelineAbsent div { display:grid; grid-template-columns:104px minmax(0,1fr); gap:8px; }
+  #weekView .dayTimelineAbsent dt { font-weight:700; }
+  #weekView .dayTimelineAbsent dd { margin:0; }
+}
