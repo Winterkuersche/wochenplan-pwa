@@ -56,6 +56,9 @@ async function main(){
   }
   // Change the actual team form while Planning 2 remains mounted.
   await toggleTeam();
+  // Am Handy stehen Eintritt und Austritt erst nach dem Aufklappen der Karte.
+  const showTeamDates = async () => { const row = page.locator('.teamRow').nth(2); if (!(await row.locator('input[type="month"]').nth(1).isVisible())) await row.locator('.teamDetailsToggle').click(); };
+  await showTeamDates();
   const exit = page.locator('.teamRow').nth(2).locator('input[type="month"]').nth(1);
   await exit.fill('2026-09'); await exit.blur();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('wochenplan_master_v10')).employees[2].activeToMonth==='2026-09');
@@ -69,6 +72,7 @@ async function main(){
   assert.equal(await page.locator('.cell[data-eid="c"]').count(),0, 'Departure survives reload');
   assert.equal(JSON.stringify((await read()).schedule),history);
   if (await page.locator('#teamSection').evaluate(el=>el.classList.contains('hidden'))) await toggleTeam();
+  await showTeamDates();
   await page.locator('.teamRow').nth(2).locator('input[type="month"]').nth(1).fill('');
   await page.locator('.teamRow').nth(2).locator('input[type="month"]').nth(1).blur();
   await page.waitForFunction(()=>document.querySelectorAll('.cell[data-eid="c"]').length>0);
