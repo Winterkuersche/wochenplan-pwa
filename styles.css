@@ -5176,3 +5176,19 @@ body.dark .mepTable th {
   body #viewSwitch .viewBtn { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; font-size: .8rem; white-space: nowrap; }
   body #topToolbar { gap: 2px 8px; }
 }
+
+/* Team am Handy: eingeklappt zeigt jede Karte nur Name, Rolle und Wochen-Soll.
+   Eintritt, Austritt und alles Weitere erscheinen nach dem Aufklappen (▸). */
+@media (max-width: 430px) {
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary { grid-template-columns: 1fr 1fr 48px; gap: 6px; align-items: center; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField:nth-child(1) { grid-column: 1 / 3; grid-row: 1; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField:nth-child(3) { grid-column: 2 / 4; grid-row: 2; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField:nth-child(4),
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField:nth-child(5) { display: none; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamDetailsToggle { grid-column: 3; grid-row: 1; align-self: center; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField { min-width: 0; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField > input,
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField > select { width: 100%; min-width: 0; box-sizing: border-box; }
+  .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary .teamFieldLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
