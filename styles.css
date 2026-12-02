@@ -5166,3 +5166,13 @@ body.dark .mepTable th {
 }
 
 @media print { .hourBreakdownButton { display:none !important; } }
+
+/* Kompakter App-Kopf am Handy: Titel und Version in einer Zeile, Ansichten in einer Reihe. */
+@media screen and (max-width: 640px) {
+  body .titleLine { gap: 6px; }
+  body .titleLine > div:first-child { display: flex; align-items: baseline; gap: 8px; }
+  body .titleLine h1 { margin: 0; font-size: 1.15rem; }
+  body #viewSwitch { flex-wrap: nowrap; gap: 4px; }
+  body #viewSwitch .viewBtn { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; font-size: .8rem; white-space: nowrap; }
+  body #topToolbar { gap: 2px 8px; }
+}
