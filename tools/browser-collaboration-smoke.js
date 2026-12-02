@@ -278,13 +278,17 @@ async function main(){
   assert.equal(await b.page.evaluate(()=>JSON.parse(localStorage.getItem('wochenplan_plan_v10')).vacationCalendar.requests.length),1);
   // Approved vacation uses the existing absence editor and must also arrive
   // while only a person is selected in the separate wishes form.
+  // Genehmigter Urlaub steht im Reiter „Laufendes Jahr“; das Jahr der Testdaten fest wählen, damit der Test nicht vom Kalender abhängt.
+  await a.page.locator('#vacationTabCurrent').click();await a.page.evaluate(()=>setVacationViewYear(2026));
   await a.page.locator('#vacationTableBody tr').filter({hasText:'Zweite Testperson'}).getByRole('button',{name:'+ Urlaub',exact:true}).click();
   await a.page.locator('#shiftDialogAbsenceFrom').fill('2026-10-26');
   await a.page.locator('#shiftDialogAbsenceTo').fill('2026-10-31');
   await a.page.locator('#shiftDialogSave').click();
   await a.page.waitForFunction(()=>document.getElementById('dataStatus').textContent==='Filialplan aktuell');
   await b.page.waitForFunction(()=>state.absences.some(item=>item.employeeId==='test-two'&&item.from==='2026-10-26'),null,{timeout:25000});
+  await b.page.locator('#vacationTabCurrent').click();await b.page.evaluate(()=>setVacationViewYear(2026));
   assert.match(await b.page.locator('#vacationTableBody tr').filter({hasText:'Zweite Testperson'}).innerText(),/26\.10\.2026.*31\.10\.2026/s);
+  await b.page.locator('#vacationTabPlanning').click();
   assert.equal(await b.page.evaluate(()=>JSON.parse(localStorage.getItem('wochenplan_plan_v10')).absences.length),1);
   // An actual unsaved date still blocks a newer shared stand, including after
   // switching views. Cancelling it must let the next foreground poll catch up.
