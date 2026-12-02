@@ -121,3 +121,20 @@
   #weekView #weekCopyOverlay .saveRow button { min-height:44px; }
   #weekView #weekCopyOverlay .saveRow button:disabled { opacity:.45; }
 }
+
+/* Ersatz bei Ausfall */
+@media screen {
+  #weekView #coverOverlay .closeBtn { width:44px; height:44px; flex:0 0 auto; }
+  #weekView .coverLead { margin:8px 0; font-size:11px; opacity:.8; }
+  #weekView .coverList { display:grid; gap:6px; }
+  #weekView .coverRow { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid rgba(128,138,150,.4); border-left-width:5px; border-radius:10px; }
+  #weekView .coverRow--fits { border-left-color:#3d8f5a; }
+  #weekView .coverRow--over { border-left-color:#c98a1c; }
+  #weekView .coverRow--blocked { border-left-color:#9aa3ad; opacity:.7; }
+  #weekView .coverInfo { min-width:0; }
+  #weekView .coverInfo b { display:block; font-size:13px; }
+  #weekView .coverInfo span { display:block; font-size:11px; opacity:.85; line-height:1.3; }
+  #weekView .coverRow button { flex:0 0 auto; min-height:44px; padding:0 12px; border:1px solid #253247; border-radius:10px; background:#253247; color:#fff; font-weight:800; }
+  #weekView .coverEmpty { margin:6px 0; }
+  #weekView #coverOverlay .saveRow button { min-height:44px; }
+}
