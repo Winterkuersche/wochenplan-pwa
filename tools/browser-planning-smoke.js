@@ -201,16 +201,9 @@ async function main(){
   await page.locator('#btnDataPanel').click();
   await Promise.all([page.waitForEvent('load'),page.locator('#backupFileInput').setInputFiles({name:'synthetic-proposals.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(proposalFixture))})]);await ready();await week();
   await page.locator('#planningWarnings summary').click();assert.ok(await page.locator('#planningWarningList button').count()>0);
-  assert.equal(await page.locator('#planningSuggestionsToggle').getAttribute('aria-pressed'),'false');
-  assert.equal(await page.locator('[data-targeted-day]').count(),0);await page.locator('#planningSuggestionsToggle').click();
-  const revisionBeforeSuggestions=JSON.stringify(await read());
-  await page.locator('[data-targeted-day="'+day+'"]').first().click();assert.equal(await page.locator('#targetedSuggestionsOverlay').isVisible(),true);
-  assert.equal(JSON.stringify(await read()),revisionBeforeSuggestions,'requesting suggestions must never change the plan');
-  const suggested=page.locator('[data-targeted-apply]');
-  assert.ok(await suggested.count()>0,'The synthetic future week must offer an eligible change');
-  await suggested.first().click();assert.notEqual(JSON.stringify(await read()),revisionBeforeSuggestions,'accepting a suggestion must persist it');
-  await page.locator('#planningUndo').click();assert.equal(JSON.stringify(await read()),revisionBeforeSuggestions);
-  await page.locator('#planningSuggestionsToggle').click();
+  // Automatische Vorschläge sind abgeschaltet: kein Schalter, keine Vorschlagsknöpfe im Raster.
+  assert.equal(await page.locator('#planningSuggestionsToggle').count(),0);
+  assert.equal(await page.locator('[data-targeted-day]').count(),0);
   await page.locator('#btnDataPanel').click();await page.locator('[data-data-target="cloudTitle"]').click();
   assert.equal(await page.locator('#cloudTitle').evaluate(el=>document.activeElement===el),true);await page.locator('#btnCloseData').click();
   // Same-browser stale editor: a newer journaled save must not be lost.

@@ -208,6 +208,9 @@ test('productive UI derives red week tabs from the existing coverage and carryov
 
 test('productive suggestion controls are centrally paused without deleting the A-D implementation', () => {
   assert.match(live, /let PLANNING2_SUGGESTIONS_ENABLED=false/);
+  assert.doesNotMatch(live, /planningSuggestionsToggle/);
+  assert.doesNotMatch(fs.readFileSync(__dirname + '/../index.html', 'utf8'), /planningSuggestionsToggle|Vorschläge auf Abruf/);
+  assert.doesNotMatch(live, /PLANNING2_SUGGESTIONS_ENABLED=(?!false)/);
   const renderStart = live.indexOf('function render()');
   const renderEnd = live.indexOf("document.getElementById('weeks').onclick", renderStart);
   const renderBody = live.slice(renderStart, renderEnd);
