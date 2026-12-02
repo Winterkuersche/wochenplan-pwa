@@ -69,6 +69,7 @@
     const data = state.vacationCalendar || api.emptyData();
     if (!el("vacationCalendarYear").value) el("vacationCalendarYear").value = uiState.vacationCalendarYear || Math.min(2099, new Date().getFullYear() + 1);
     const year = selectedYear();
+    el("vacationCalendarHeading").textContent = Number.isInteger(year) && year >= 1900 ? `Urlaubsplanung ${year}` : "Urlaubsplanung";
     if (!dirty) {
       const selected = el("vacationRequestEmployee").value;
       const select = el("vacationRequestEmployee"); select.replaceChildren();

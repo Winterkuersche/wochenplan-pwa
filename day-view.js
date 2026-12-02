@@ -30,9 +30,11 @@ function openVacationEntryDialog(emp, entry) {
   }
 }
 
-function renderVacationRangesForEmployee(emp) {
+function renderVacationRangesForEmployee(emp, year = null) {
+  // Mit Jahr: nur Zeiträume, die dieses Jahr berühren. Ohne Jahr: alle.
+  const inYear = (entry) => !Number.isInteger(year) || (String(entry.from) <= `${year}-12-31` && String(entry.to) >= `${year}-01-01`);
   const entries = getVacationEntriesForEmployeeFromAbsences(state.absences || [], emp.id)
-    .slice()
+    .filter(inYear)
     .sort((a, b) => a.from.localeCompare(b.from));
 
   if (!entries.length) {
@@ -101,6 +103,8 @@ function renderDayView() {
   body.innerHTML = "";
 
   const year = getVacationViewYear();
+  bindVacationViewControls();
+  renderVacationViewHeading(year);
 
   state.employees.forEach((emp) => {
     const usedVacationDays = getUsedVacationDaysFromScheduleForEmployee(emp.id, year);
@@ -109,7 +113,7 @@ function renderDayView() {
       absences: state.absences || []
     });
     const months = getVacationMonthsForEmployeeFromAbsences(state.absences || [], emp.id, year);
-    const rangesHtml = renderVacationRangesForEmployee(emp);
+    const rangesHtml = renderVacationRangesForEmployee(emp, year);
 
     const tr = document.createElement("tr");
 
@@ -154,15 +158,65 @@ body.appendChild(tr);
   bindVacationRangeActions();
 }
 
+// Die Übersicht zeigt genehmigten Urlaub eines Jahres. Sie startet immer im laufenden
+// Kalenderjahr, unabhängig davon, welcher Monat im Plan geöffnet ist. Die Auswahl gilt
+// nur für die laufende Sitzung.
+let vacationViewYearOverride = null;
+let vacationViewControlsBound = false;
+
 function getVacationViewYear() {
-  const activeMonth = typeof state.activeMonth === "string" ? state.activeMonth.trim() : "";
-  const weekFrom = typeof state.weekFrom === "string" ? state.weekFrom.trim() : "";
-
-  const activeMonthMatch = activeMonth.match(/^(\d{4})-\d{2}$/);
-  if (activeMonthMatch) return Number(activeMonthMatch[1]);
-
-  const weekFromMatch = weekFrom.match(/^(\d{4})-\d{2}-\d{2}$/);
-  if (weekFromMatch) return Number(weekFromMatch[1]);
-
+  if (Number.isInteger(vacationViewYearOverride)) return vacationViewYearOverride;
   return new Date().getFullYear();
+}
+
+function setVacationViewYear(year) {
+  const next = Number(year);
+  if (!Number.isInteger(next) || next < 1900 || next > 2099) return false;
+  vacationViewYearOverride = next === new Date().getFullYear() ? null : next;
+  renderDayView();
+  return true;
+}
+
+function describeVacationViewYear(year, currentYear = new Date().getFullYear()) {
+  if (year === currentYear) return "laufendes Jahr";
+  if (year === currentYear + 1) return "nächstes Jahr";
+  if (year === currentYear - 1) return "Vorjahr";
+  return "";
+}
+
+function setVacationViewTab(tab) {
+  const planning = tab === "planning";
+  const currentTab = document.getElementById("vacationTabCurrent");
+  const planningTab = document.getElementById("vacationTabPlanning");
+  const currentPanel = document.getElementById("vacationCurrentPanel");
+  const planningPanel = document.getElementById("vacationPlanningPanel");
+  if (!currentTab || !planningTab || !currentPanel || !planningPanel) return;
+  currentTab.classList.toggle("active", !planning);
+  planningTab.classList.toggle("active", planning);
+  currentTab.setAttribute("aria-selected", String(!planning));
+  planningTab.setAttribute("aria-selected", String(planning));
+  currentPanel.hidden = planning;
+  planningPanel.hidden = !planning;
+  if (planning) window.WochenplanVacationCalendarPanel?.render();
+}
+
+function bindVacationViewControls() {
+  if (vacationViewControlsBound || typeof document === "undefined") return;
+  const prev = document.getElementById("vacationYearPrev");
+  const next = document.getElementById("vacationYearNext");
+  const currentTab = document.getElementById("vacationTabCurrent");
+  const planningTab = document.getElementById("vacationTabPlanning");
+  if (!prev || !next || !currentTab || !planningTab) return;
+  vacationViewControlsBound = true;
+  prev.addEventListener("click", () => setVacationViewYear(getVacationViewYear() - 1));
+  next.addEventListener("click", () => setVacationViewYear(getVacationViewYear() + 1));
+  currentTab.addEventListener("click", () => setVacationViewTab("current"));
+  planningTab.addEventListener("click", () => setVacationViewTab("planning"));
+}
+
+function renderVacationViewHeading(year) {
+  const heading = document.getElementById("vacationOverviewHeading");
+  if (!heading) return;
+  const note = describeVacationViewYear(year);
+  heading.textContent = `Urlaub ${year}${note ? " · " + note : ""}`;
 }

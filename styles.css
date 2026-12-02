@@ -5192,3 +5192,26 @@ body.dark .mepTable th {
   .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary > .teamField > select { width: 100%; min-width: 0; box-sizing: border-box; }
   .teamRow:has(> .teamRowDetails[hidden]) .teamRowPrimary .teamFieldLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* Urlaubsübersicht am Handy: Name, Anspruch, genommen und Rest passen ohne Wischen
+   auf den Bildschirm; der Name bleibt beim seitlichen Wischen stehen. */
+@media screen and (max-width: 640px) {
+  body #vacationTable th,
+  body #vacationTable td { padding: 6px 8px; font-size: .85rem; }
+  body #vacationTable th:first-child,
+  body #vacationTable td:first-child { position: sticky; left: 0; z-index: 1; min-width: 92px; background: var(--card, #f4f4f4); }
+  body.dark #vacationTable th:first-child,
+  body.dark #vacationTable td:first-child { background: var(--card, #1c1f24); }
+}
+
+/* Urlaub: zwei Reiter (laufendes Jahr, Planung) und Jahreswahl der Übersicht. */
+.vacationTabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.vacationTabs button { flex: 1 1 0; min-height: 44px; border: 1px solid var(--line, #cfd4da); border-radius: 12px; background: transparent; color: inherit; font-weight: 700; }
+.vacationTabs button.active { background: #111; color: #fff; border-color: #111; }
+body.dark .vacationTabs button.active { background: #f2f2f2; color: #111; border-color: #f2f2f2; }
+.vacationYearHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vacationYearHead h2 { margin: 0; }
+.vacationYearNav { display: flex; gap: 6px; flex: 0 0 auto; }
+.vacationYearNav button { min-width: 44px; min-height: 44px; border: 1px solid var(--line, #cfd4da); border-radius: 12px; background: transparent; color: inherit; }
+#vacationCurrentPanel[hidden], #vacationPlanningPanel[hidden] { display: none; }
+@media screen and (max-width: 640px) { .vacationYearHead h2 { font-size: 1.25rem; } }
