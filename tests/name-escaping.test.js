@@ -43,7 +43,8 @@ test('employee names and roles are escaped wherever they are written as HTML', (
     assert.doesNotMatch(source, /\$\{emp\.name \|\| "—"\}/, `${file}: Name ungeschützt in HTML`);
     assert.doesNotMatch(source, /\$\{emp\.roleKey \|\| "-"\}/, `${file}: Rolle ungeschützt in HTML`);
   }
-  assert.equal((read('week-view.js').match(/escapeHtml\(emp\.name \|\| "—"\)/g) || []).length, 2);
+  // Der alte Wochenplaner ist ausgebaut: week-view.js schreibt keine Namen mehr als HTML.
+  assert.doesNotMatch(read('week-view.js'), /emp\.name/);
   assert.equal((read('day-view.js').match(/escapeHtml\(emp\.name \|\| "—"\)/g) || []).length, 1);
 });
 

@@ -1091,8 +1091,6 @@ const plannerListEl = document.getElementById("plannerList");
 const metaDayNameEl = document.getElementById("metaDayName");
 const dayWarningsEl = document.getElementById("dayWarnings");
 const dayHoursInfoEl = document.getElementById("dayHoursInfo");
-const weekTableBodyEl = document.getElementById("weekTableBody");
-const weekWarningsEl = document.getElementById("weekWarnings");
 
 const weekFromEl = document.getElementById("weekFrom");
 const weekToEl = document.getElementById("weekTo");
@@ -1107,7 +1105,6 @@ const weeklyHoursStatusEl = document.getElementById("weeklyHoursStatus");
 
 const dayViewEl = document.getElementById("dayView");
 const weekViewEl = document.getElementById("weekView");
-const legacyWeekViewEl = document.getElementById("legacyWeekView");
 const monthViewEl = document.getElementById("monthView");
 const overviewViewEl = document.getElementById("overviewView");
 const mepTemplateViewEl = document.getElementById("mepTemplateView");
@@ -2682,7 +2679,6 @@ function renderView() {
 
   dayViewEl.classList.toggle("hidden", view !== "day");
   weekViewEl.classList.toggle("hidden", view !== "week");
-  legacyWeekViewEl?.classList.add("hidden");
   if (view === "week") {
     // Planning 2 liest denselben produktiven Plan aus dem zentralen Storage.
     // Vor dem Ansichtswechsel deshalb ausstehende Monatsplan-Änderungen sichern.
