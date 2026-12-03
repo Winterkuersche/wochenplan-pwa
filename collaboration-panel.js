@@ -82,7 +82,8 @@
         value?.specialWork?.note
       ].filter(Boolean).join(" · ");
     }
-    function changes(parent, list, { proposal = false, conflict = null } = {}) {
+    function changes(parent, list, { proposal = false, conflict = null, plain = false } = {}) {
+      let plainLines = 0, plainSeen = false;
       for(const c of list || []) {
         if(c.action) {
           const d=c.details||{},name=current?.branch?.members.find(m=>m.id===d.user_id)?.name||"Mitglied";
@@ -95,6 +96,16 @@
         }
         const path=c.path || [];
         const employees=current?.branch?.payload?.storage?.wochenplan_master_v10?.employees || [];
+        if (plain) {
+          // Verlauf und Vergleich: eine lesbare Zeile je Änderung, technische Angaben bleiben weg.
+          const lines = root.WochenplanProposals.describe(c, employees);
+          if (lines) {
+            plainSeen = true;
+            for (const line of lines) { paragraph(parent, line).className = "sharedChangeLine"; plainLines += 1; }
+            if (c.decision && lines.length) paragraph(parent, `${c.decision === "accepted" ? "Angenommen" : "Abgelehnt"}${c.decided_by_name ? " von " + c.decided_by_name : ""} · ${fmt(c.decided_at)}`);
+            continue;
+          }
+        }
         let title=path.slice(2).join(" / ");
         if(path[2]==="schedule") title=`${path[3] || "Planung"} · ${employees.find(e=>e.id===path[4])?.name || path[4] || "Tag"}`;
         if(path[1]==="wochenplan_master_v10") title="Teamdaten · "+path.slice(2).join(" / ");
@@ -131,6 +142,7 @@
         parent.append(detail);
         if (c.decision) paragraph(parent, `${c.decision === "accepted" ? "Angenommen" : "Abgelehnt"}${c.decided_by_name ? " von " + c.decided_by_name : ""} · ${fmt(c.decided_at)}`);
       }
+      if (plain && plainSeen && !plainLines && !parent.querySelector?.("details")) paragraph(parent, "Keine sichtbare Planänderung.").className = "sharedChangeLine";
     }
     function renderEvents() {
       clear("sharedEvents");
@@ -143,7 +155,7 @@
         const card=document.createElement("article");card.className="sharedEvent";
         paragraph(card,`${event.actor_name} · ${fmt(event.created_at)} · ${kinds[event.kind]||event.kind}`);
         if(event.reason) paragraph(card,event.reason);
-        changes(card,event.changes);
+        changes(card,event.changes,{plain:true});
         if(current.branch.owner && event.revision && event.changes.length && !event.changes.every(c => c.decision === "rejected")) button(card,"Diese Änderung zurücknehmen",async()=>{
           if(confirm("Diese Änderung zurücknehmen? Spätere Änderungen werden vorher auf Überschneidungen geprüft.")) {
             await controller.perform("revert",{id:event.id}); message("Rücknahme online gespeichert. Bitte den Filialplan auf dieses Gerät übernehmen.");
@@ -307,7 +319,7 @@
     });
     on("btnSharedSave",async()=>{
       if(!saveAppState()) throw Error("Bitte zuerst die lokale Sicherung prüfen.");
-      preview=await controller.compare();clear("sharedCompareChanges");changes(el("sharedCompareChanges"),preview.changes);
+      preview=await controller.compare();clear("sharedCompareChanges");changes(el("sharedCompareChanges"),preview.changes,{plain:true});
       el("sharedCompare").classList.remove("hidden");
       if(!preview.changes.length) paragraph(el("sharedCompareChanges"),"Gerät und Filialplan stimmen überein.");
     });
