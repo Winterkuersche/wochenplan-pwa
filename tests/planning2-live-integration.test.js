@@ -77,11 +77,14 @@ test('overview resolves plan entries directly from the shared application state'
   );
 });
 
-test('legacy weekly planner stays present as an inactive fallback', () => {
-  const legacy = sectionMarkup('legacyWeekView');
-  assert.match(legacy, /id="weekTable"/);
-  assert.match(legacy, /aria-hidden="true"/);
-  assert.match(legacyWeekView, /function renderWeekView\(/);
+test('the old weekly planner is gone; only the shared shift dialog remains in week-view.js', () => {
+  assert.doesNotMatch(index, /id="legacyWeekView"|id="weekTableBody"|id="weekMobileCards"/);
+  assert.doesNotMatch(legacyWeekView, /function (renderWeekView|renderWeekTable|renderWeekMobileCards|createWeekSelect|openWeekMobileSelectDialog)\(/);
+  assert.doesNotMatch(app, /legacyWeekViewEl|weekTableBodyEl|weekWarningsEl/);
+  // Monat und Tagesansicht nutzen weiterhin den Schichtdialog aus dieser Datei.
+  for (const name of ['openShiftDialog', 'openShiftDialogForSelectValue', 'applyWeekSelection', 'getWeekSelectValueForDay', 'buildWeekSelectClass', 'shiftIsoDateByDays']) {
+    assert.match(legacyWeekView, new RegExp(`function ${name}\\(`), `${name} fehlt`);
+  }
   assert.match(index, /week-view\.js/);
 });
 
@@ -113,7 +116,6 @@ test('integrated week hides duplicate legacy controls and obsolete transfer UI',
   assert.match(app, /viewMetaLineEl\.classList\.add\("hidden"\)/);
   assert.match(app, /btnResetWeekEl\.classList\.add\("hidden"\)/);
   assert.doesNotMatch(index, /An Planung 2 übergeben/);
-  assert.match(index, /id="legacyWeekView" class="overview hidden/);
   assert.match(live, /⚠ 08:55 fehlt/);
 });
 
