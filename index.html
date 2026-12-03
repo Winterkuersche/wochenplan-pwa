@@ -528,12 +528,6 @@ Genehmigter Urlaub: Anspruch, genommene Tage und Rest für das gewählte Jahr. S
 <div id="coverOverlay" class="overlay hidden" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coverTitle"><div class="sheetHead"><div><h2 id="coverTitle">Ersatz</h2><div id="coverSub" class="sheetSub"></div></div><button id="closeCover" class="closeBtn" type="button" aria-label="Ersatzsuche schließen">✕</button></div><p class="coverLead">Diese Personen sind an dem Tag frei. Wer übernimmt, bekommt dieselbe Schicht.</p><div id="coverList" class="coverList"></div><div class="saveRow"><button id="coverLater" type="button">Später</button><button id="coverNext" type="button" hidden>Nächster Tag</button></div></div></div>
 <div id="weekCopyOverlay" class="overlay hidden" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="weekCopyTitle"><div class="sheetHead"><div><h2 id="weekCopyTitle">Woche kopieren</h2><div id="weekCopySub" class="sheetSub"></div></div><button id="closeWeekCopy" class="closeBtn" type="button" aria-label="Woche kopieren schließen">✕</button></div><div class="transferFields"><label class="field"><span>Kopieren nach</span><select id="weekCopyTarget"></select></label><div id="weekCopyPreview" class="transferPreview" aria-live="polite"></div><p class="weekCopyRule">Kopiert werden nur Arbeitsschichten. Krank, Urlaub und Feiertage werden nicht kopiert. Was in der Zielwoche schon eingetragen ist, bleibt unverändert.</p></div><div class="saveRow"><button id="cancelWeekCopy" type="button">Abbrechen</button><button id="confirmWeekCopy" class="primary" type="button">Kopieren</button></div></div></div>
 <div id="dayTimelineOverlay" class="overlay hidden" aria-hidden="true"><div class="sheet dayTimelineSheet" role="dialog" aria-modal="true" aria-labelledby="dayTimelineTitle"><div class="sheetHead"><div><h2 id="dayTimelineTitle">Tagesbild</h2><div id="dayTimelineSub" class="sheetSub"></div></div><button id="closeDayTimeline" class="closeBtn" type="button" aria-label="Tagesbild schließen">✕</button></div><div id="dayTimelineBody" class="dayTimeline"></div></div></div>
-<div id="targetedSuggestionsOverlay" class="overlay hidden" aria-hidden="true">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="targetedSuggestionsTitle">
-    <div class="sheetHead"><div><h2 id="targetedSuggestionsTitle">💡 Vorschläge</h2><div id="targetedSuggestionsSub" class="sheetSub"></div></div><button id="closeTargetedSuggestions" class="closeBtn" type="button" aria-label="Vorschläge schließen">✕</button></div>
-    <div id="targetedSuggestionsList" class="targetedList" aria-live="polite"></div>
-  </div>
-</div>
 <div id="candidateDebugOverlay" class="overlay hidden" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="candidateDebugTitle">
     <div class="sheetHead"><div><h2 id="candidateDebugTitle">Planning-2-Alternativen</h2><div id="candidateDebugSub" class="sheetSub"></div></div><button id="closeCandidateDebug" class="closeBtn" type="button">✕</button></div>
@@ -956,40 +950,39 @@ Genehmigter Urlaub: Anspruch, genommene Tage und Rest für das gewählte Jahr. S
   - CI:      .github/workflows/global-helper-collision-check.yml
 -->
 
-<script src="./version.js?v=2026-12-03-4"></script>
-<script src="./holidays.js?v=2026-12-03-4"></script>
-<script src="./time-utils.js?v=2026-12-03-4"></script>
-<script src="./employee-availability.js?v=2026-12-03-4"></script>
-<script src="./shift-rules.js?v=2026-12-03-4"></script>
-<script src="./date-utils.js?v=2026-12-03-4"></script>
-<script src="./shift-utils.js?v=2026-12-03-4"></script>
-<script src="./status-utils.js?v=2026-12-03-4"></script>
-<script src="./contract-models.js?v=2026-12-03-4"></script>
-<script src="./absences.js?v=2026-12-03-4"></script>
-<script src="./planning2-domain-helpers.js?v=2026-12-03-4"></script>
-<script src="./planning2-day-timeline.js?v=2026-12-03-4"></script>
-<script src="./planning2-week-copy.js?v=2026-12-03-4"></script>
-<script src="./planning2-absence-cover.js?v=2026-12-03-4"></script>
-<script src="./planning2-carryover.js?v=2026-12-03-4"></script>
-<script src="./planning2-mutation-packages.js?v=2026-12-03-4"></script>
-<script src="./planning2-targeted-suggestions.js?v=2026-12-03-4"></script>
-<script src="./planning2-data-adapter.js?v=2026-12-03-4"></script>
-<script src="./vacation-utils.js?v=2026-12-03-4"></script>
-<script src="./day-resolution.js?v=2026-12-03-4"></script>
-<script src="./month-engine.js?v=2026-12-03-4"></script>
-<script src="./daily-staffing.js?v=2026-12-03-4"></script>
-<script src="./day-view.js?v=2026-12-03-4"></script>
-<script src="./week-view.js?v=2026-12-03-4"></script>
-<script src="./mep-view.js?v=2026-12-03-4"></script>
-<script src="./month-editor.js?v=2026-12-03-4"></script>
-<script src="./month-view.js?v=2026-12-03-4"></script>
-<script src="./balance-utils.js?v=2026-12-03-4"></script>
-<script src="./monthly-plan-baselines.js?v=2026-12-03-4"></script>
-<script src="./vacation-calendar.js?v=2026-12-03-4"></script>
-<script src="./vacation-distribution.js?v=2026-12-03-4"></script>
-<script src="./backup-utils.js?v=2026-12-03-4"></script>
-<script src="./backup-io.js?v=2026-12-03-4"></script>
-<script src="./manual-month-utils.js?v=2026-12-03-4"></script>
+<script src="./version.js?v=2026-12-03-5"></script>
+<script src="./holidays.js?v=2026-12-03-5"></script>
+<script src="./time-utils.js?v=2026-12-03-5"></script>
+<script src="./employee-availability.js?v=2026-12-03-5"></script>
+<script src="./shift-rules.js?v=2026-12-03-5"></script>
+<script src="./date-utils.js?v=2026-12-03-5"></script>
+<script src="./shift-utils.js?v=2026-12-03-5"></script>
+<script src="./status-utils.js?v=2026-12-03-5"></script>
+<script src="./contract-models.js?v=2026-12-03-5"></script>
+<script src="./absences.js?v=2026-12-03-5"></script>
+<script src="./planning2-domain-helpers.js?v=2026-12-03-5"></script>
+<script src="./planning2-day-timeline.js?v=2026-12-03-5"></script>
+<script src="./planning2-week-copy.js?v=2026-12-03-5"></script>
+<script src="./planning2-absence-cover.js?v=2026-12-03-5"></script>
+<script src="./planning2-carryover.js?v=2026-12-03-5"></script>
+<script src="./planning2-mutation-packages.js?v=2026-12-03-5"></script>
+<script src="./planning2-data-adapter.js?v=2026-12-03-5"></script>
+<script src="./vacation-utils.js?v=2026-12-03-5"></script>
+<script src="./day-resolution.js?v=2026-12-03-5"></script>
+<script src="./month-engine.js?v=2026-12-03-5"></script>
+<script src="./daily-staffing.js?v=2026-12-03-5"></script>
+<script src="./day-view.js?v=2026-12-03-5"></script>
+<script src="./week-view.js?v=2026-12-03-5"></script>
+<script src="./mep-view.js?v=2026-12-03-5"></script>
+<script src="./month-editor.js?v=2026-12-03-5"></script>
+<script src="./month-view.js?v=2026-12-03-5"></script>
+<script src="./balance-utils.js?v=2026-12-03-5"></script>
+<script src="./monthly-plan-baselines.js?v=2026-12-03-5"></script>
+<script src="./vacation-calendar.js?v=2026-12-03-5"></script>
+<script src="./vacation-distribution.js?v=2026-12-03-5"></script>
+<script src="./backup-utils.js?v=2026-12-03-5"></script>
+<script src="./backup-io.js?v=2026-12-03-5"></script>
+<script src="./manual-month-utils.js?v=2026-12-03-5"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1001,23 +994,23 @@ window.WOCHENPLAN_DRIVE_CONFIG = {
   scope: "https://www.googleapis.com/auth/drive"
 };
 </script>
-<script src="./pdf-export.js?v=2026-12-03-4"></script>
-<script src="./app-orchestration.js?v=2026-12-03-4"></script>
-<script src="./employee-order.js?v=2026-12-03-4"></script>
-<script src="./planning2-manual-tools.js?v=2026-12-03-4"></script>
-<script src="./planning2-live.js?v=2026-12-03-4"></script>
-<script src="./storage-utils.js?v=2026-12-03-4"></script>
-<script src="./cloud-config.js?v=2026-12-03-4"></script>
-<script src="./vendor/supabase-2.119.0.js?v=2026-12-03-4"></script>
-<script src="./cloud-sync.js?v=2026-12-03-4"></script>
-<script src="./collaboration-proposals.js?v=2026-12-03-4"></script>
-<script src="./collaboration.js?v=2026-12-03-4"></script>
-<script src="./app-storage.js?v=2026-12-03-4"></script>
-<script src="./app.js?v=2026-12-03-4"></script>
-<script src="./vacation-calendar-pdf.js?v=2026-12-03-4"></script>
-<script src="./vacation-calendar-panel.js?v=2026-12-03-4"></script>
-<script src="./data-panel.js?v=2026-12-03-4"></script>
-<script src="./collaboration-panel.js?v=2026-12-03-4"></script>
+<script src="./pdf-export.js?v=2026-12-03-5"></script>
+<script src="./app-orchestration.js?v=2026-12-03-5"></script>
+<script src="./employee-order.js?v=2026-12-03-5"></script>
+<script src="./planning2-manual-tools.js?v=2026-12-03-5"></script>
+<script src="./planning2-live.js?v=2026-12-03-5"></script>
+<script src="./storage-utils.js?v=2026-12-03-5"></script>
+<script src="./cloud-config.js?v=2026-12-03-5"></script>
+<script src="./vendor/supabase-2.119.0.js?v=2026-12-03-5"></script>
+<script src="./cloud-sync.js?v=2026-12-03-5"></script>
+<script src="./collaboration-proposals.js?v=2026-12-03-5"></script>
+<script src="./collaboration.js?v=2026-12-03-5"></script>
+<script src="./app-storage.js?v=2026-12-03-5"></script>
+<script src="./app.js?v=2026-12-03-5"></script>
+<script src="./vacation-calendar-pdf.js?v=2026-12-03-5"></script>
+<script src="./vacation-calendar-panel.js?v=2026-12-03-5"></script>
+<script src="./data-panel.js?v=2026-12-03-5"></script>
+<script src="./collaboration-panel.js?v=2026-12-03-5"></script>
 
 
 <script>
