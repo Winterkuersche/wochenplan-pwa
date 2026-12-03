@@ -315,7 +315,7 @@ async function main(){
   console.log('Vacation sync passed: person selection, automatic wishes/approved vacation updates, preserved selection and real draft, catch-up after cancelling.');
   await a.page.locator('#btnDataPanel').click();
   // The independent archive is a valid standard backup, including attributed history.
-  await a.page.locator('#sharedSnapshotSelect').locator('xpath=ancestor::details').locator('summary').click();
+  await a.page.locator('#sharedSnapshotsSection > summary').click();
   const downloadPromise=a.page.waitForEvent('download');await a.page.locator('#btnSharedArchive').click();
   const downloaded=await downloadPromise,archive=JSON.parse(fs.readFileSync(await downloaded.path(),'utf8'));
   assert.equal(archive.backupVersion,2);assert.ok(archive.sharedArchive.events.some(e=>e.kind==='decide_proposal_items'));
