@@ -5215,3 +5215,11 @@ body.dark .vacationTabs button.active { background: #f2f2f2; color: #111; border
 .vacationYearNav button { min-width: 44px; min-height: 44px; border: 1px solid var(--line, #cfd4da); border-radius: 12px; background: transparent; color: inherit; }
 #vacationCurrentPanel[hidden], #vacationPlanningPanel[hidden] { display: none; }
 @media screen and (max-width: 640px) { .vacationYearHead h2 { font-size: 1.25rem; } }
+
+/* Urlaubsplanung: Wünsche als genehmigten Urlaub übernehmen. */
+.vacationApproval { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--line, #cfd4da); }
+.vacationApprovalPreview { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line, #cfd4da); border-radius: 12px; }
+.vacationApprovalPreview[hidden] { display: none; }
+.vacationApprovalPreview p { margin: 0 0 6px; font-weight: 700; }
+.vacationApprovalPreview ul { margin: 0 0 8px; padding-left: 18px; font-size: .9rem; }
+.vacationApprovalPreview ul:empty { display: none; }
