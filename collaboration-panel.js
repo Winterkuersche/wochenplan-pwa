@@ -180,7 +180,8 @@
       el("sharedSelected").classList.toggle("hidden",!status.branch);
       el("sharedPlanNotice").classList.toggle("hidden",!status.selected);
       if(status.user&&!singleAccountPlan) {
-        el("cloudMessage").textContent=status.message;
+        // Der Zustand des Filialplans steht einmal unter „Deine Filiale“, nicht zusätzlich hier.
+        el("cloudMessage").textContent=status.selected?"Du bist angemeldet.":status.message;
         el("dataStatus").textContent=status.mode==="synced"?"Filialplan aktuell":"Filialplan prüfen";
         el("dataStatus").dataset.mode=status.mode;
       }
@@ -197,6 +198,10 @@
       const branch=status.branch;
       el("sharedSummary").textContent=`${branch.name} · Stand ${branch.revision} · ${fmt(branch.updated_at)} · ${branch.owner?"Filialverwaltung":branch.can_edit?"Vertretung darf bearbeiten":"Ansehen und Vorschläge"}`;
       el("sharedOwner").classList.toggle("hidden",!branch.owner);
+      el("sharedDelegation").classList.toggle("hidden",!branch.owner);
+      // Verwaltung & Notfall klappt von selbst auf, wenn dort etwas zu tun ist: bei einem
+      // Konflikt, ohne Verbindung oder wenn die Person nur Vorschläge einreichen darf.
+      if(["compare","attention","offline"].includes(status.mode)||!branch.can_edit) el("sharedAdvanced").open=true;
       el("btnSharedSave").disabled=status.busy||!branch.can_edit;
       el("btnSharedConfirmSave").disabled=status.busy||!branch.can_edit;
       el("btnSharedPublish").disabled=status.busy||!branch.can_publish;

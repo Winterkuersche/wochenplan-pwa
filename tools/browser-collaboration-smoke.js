@@ -26,6 +26,9 @@ async function main(){
    const user={id:ids[index],email:`synthetic-${index}@example.invalid`,aud:'authenticated',role:'authenticated',app_metadata:{provider:'email'},user_metadata:{}};
    const now=Math.floor(Date.now()/1000),token=Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',aud:'authenticated',iat:now,exp:now+3600})).toString('base64url')+'.c3ludGhldGlj';
    const context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
+   // „Vertretung freigeben“ und „Verwaltung & Notfall“ sind in der App eingeklappt. Der Ablauf hier
+   // prüft die Funktionen dahinter und öffnet beide Bereiche deshalb bei jedem Laden.
+   await context.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{for(const id of ['sharedAdvanced','sharedDelegation'])document.getElementById(id)?.setAttribute('open','');}));
    const personalRequests=[];
    await context.route('https://**/*',r=>r.abort());
    await context.route('https://zrosdhfxnwolxemqqvok.supabase.co/**',async route=>{
