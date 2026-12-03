@@ -57,3 +57,13 @@ test('overview year starts in the current calendar year and can be changed', () 
   assert.equal(context.describeVacationViewYear(2025, 2026), 'Vorjahr');
   assert.equal(context.describeVacationViewYear(2030, 2026), '');
 });
+
+test('the long print preview is collapsed until it is needed', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const section = html.slice(html.indexOf('<details id="vacationCalendarPreviewSection"'), html.indexOf('</details>', html.indexOf('<details id="vacationCalendarPreviewSection"')));
+  assert.match(section, /^<details id="vacationCalendarPreviewSection" class="vacationCalendarPreviewSection">\s*<summary>Druckvorschau anzeigen<\/summary>/);
+  assert.match(section, /id="vacationCalendarPreview"/);
+  // Blattzahl und Jahreshinweis bleiben sichtbar, auch wenn die Vorschau zu ist.
+  assert.ok(html.indexOf('id="vacationCalendarPageCount"') < html.indexOf('id="vacationCalendarPreviewSection"'));
+  assert.ok(html.indexOf('id="vacationCalendarYearNote"') < html.indexOf('id="vacationCalendarPreviewSection"'));
+});
