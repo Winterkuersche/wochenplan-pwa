@@ -4,20 +4,15 @@ Abgeglichen am 21. Oktober 2026. Planning 2 ist als sichtbarer Wochenplaner
 bereits in der normalen App integriert. Eine Vorschauseite ist kein weiterer
 persönlicher oder gemeinsamer Arbeitsbereich für die Filiale.
 
-## Konfigurierter Vorschauablauf
+## Frühere Vorschauseite (entfernt)
 
-`.github/workflows/planung-2-preview.yml` reagiert auf Pushes des Entwicklungszweigs
-`planung-2-interaktiv` oder einen manuellen Start. Nach den definierten Tests
-kopiert er den Quellstand in das separate Repository
-`Winterkuersche/wochenplan-pwa-preview`:
-
-- `planung-2/`: eigenständige `planung2-preview.html` als `index.html`;
-- `planung-2-live/`: vollständige App mit normalem `index.html`.
-
-Der frühere Wortlaut „Preview-Pfad“ bezeichnet diese Ordner im separaten
-Vorschau-Repository, nicht Unterbereiche der produktiven Filial-App. Die
-Konfiguration des Workflows belegt keinen aktuellen erfolgreichen Vorschau-Deploy.
-Der genaue Mechanismus steht in [planung2-preview.md](planung2-preview.md).
+Bis V9.25.2 lag im Repository eine eigenständige Testseite `planung2-preview.html`
+samt Workflow `.github/workflows/planung-2-preview.yml`, der sie in das separate
+Repository `Winterkuersche/wochenplan-pwa-preview` kopierte. Das war die Testphase
+vor der Integration. Seit V9.25.3 sind Seite, Workflow, der Prototyp `planning2.js`,
+das Vorschlagsfenster (`planning2-targeted-suggestions.js`) und die Testdaten-Übergabe
+entfernt. Die Regeltests laufen seitdem gegen `planning2-live.js`, also gegen die
+echte App.
 
 ## Aktueller Funktionsumfang
 

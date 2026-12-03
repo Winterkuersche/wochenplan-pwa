@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { loadScripts } = require('./test-helpers');
 
-const preview = fs.readFileSync('planung2-preview.html', 'utf8');
+const preview = fs.readFileSync('planning2-live.js', 'utf8');
 const live = fs.readFileSync('planning2-live.js', 'utf8');
 function extractFunction(name) {
   const source = preview.includes(`function ${name}`) ? preview : live;
@@ -21,7 +21,7 @@ function loadRule() {
   const names = ['absence', 'mins', 'shiftDayIso', 'previousRelevantWorkday', 'nextRelevantWorkday',
     'carryoverRolePriority', 'planning2ResolvedWorkShift', 'rankCarryoverCandidates', 'updatePlanning2ShiftStart',
     'applyPlanning2EarlyStartCarryover', 'closingWorkload', 'extendClosingShift', 'restoreClosingShift',
-    'alignPreviousClosingTeam', 'applyPlanning2ClosingAutofix',
+    'canPlanning2ExtendClosing', 'alignPreviousClosingTeam', 'applyPlanning2ClosingAutofix',
     'applyPlanning2SavedDayAutofixes', 'getPlanning2ChangedPlanCells'];
   const context = loadScripts(['holidays.js', 'time-utils.js', 'shift-rules.js', 'date-utils.js', 'shift-utils.js', 'status-utils.js', 'absences.js', 'day-resolution.js', 'monthly-plan-baselines.js']);
   vm.runInContext(`${names.map(extractFunction).join(';')} ;this.applyRule=applyPlanning2ClosingAutofix;this.applySavedDay=applyPlanning2SavedDayAutofixes;this.changedCells=getPlanning2ChangedPlanCells;`, context);
