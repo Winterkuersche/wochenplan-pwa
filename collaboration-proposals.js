@@ -61,6 +61,67 @@
     if (!kept) return { status: "conflict", changes: open };
     return { status: open.length ? "merged" : "contained", payload: merged, changes: open, matchesLocal: equal(result, clean(local)) };
   }
+  // --- Lesbare Beschreibung einer Änderung für Verlauf und Vergleich --------------------
+  const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  function dayText(iso) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!match) return String(iso || "");
+    return `${WEEKDAYS[new Date(Date.UTC(+match[1], +match[2] - 1, +match[3])).getUTCDay()]} ${match[3]}.${match[2]}.`;
+  }
+  function entryText(value) {
+    if (!value || typeof value !== "object") return "frei";
+    const labels = { off: "frei", vacation: "Urlaub", sick: "Krank", holiday: "Feiertag" };
+    if (Object.prototype.hasOwnProperty.call(labels, value.type)) return labels[value.type];
+    const times = value.start && value.end ? `${value.start}–${value.end}` : (value.code || value.label || "Eintrag");
+    const special = value.specialWork?.start && value.specialWork?.end ? ` + Sonderzeit ${value.specialWork.start}–${value.specialWork.end}` : "";
+    return (value.type === "external-help" ? "Aushilfe " : "") + times + special;
+  }
+  // Rückgabe: Liste lesbarer Zeilen; [] = rein technische Angabe ohne sichtbare Wirkung;
+  // null = unbekannte Stelle, die der Aufrufer wie bisher ausführlich zeigt.
+  function describe(change, employees = []) {
+    const path = change?.path || [];
+    if (path[0] !== "storage") return null;
+    const name = id => (employees || []).find(person => String(person.id) === String(id))?.name || String(id);
+    if (path[1] === "wochenplan_plan_v10") {
+      if (path[2] === "monthlyPlanBaselines") {
+        // Zeitstempel und Vergleichsstände begleiten eine Planänderung, sind aber selbst keine.
+        if (path.length === 4 && !change.before_exists) return [`Monatsplan ${path[3]} festgeschrieben`];
+        if (path.length === 4 && !change.after_exists) return [`Festschreibung ${path[3]} aufgehoben`];
+        return [];
+      }
+      if (path[2] === "schedule" && path.length === 5) return [`${dayText(path[3])} · ${name(path[4])} · ${entryText(change.before)} → ${entryText(change.after)}`];
+      if (path[2] === "schedule" && path.length === 4) {
+        const before = change.before && typeof change.before === "object" ? change.before : {};
+        const after = change.after && typeof change.after === "object" ? change.after : {};
+        return [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(id => !equal(before[id], after[id]))
+          .map(id => `${dayText(path[3])} · ${name(id)} · ${entryText(before[id])} → ${entryText(after[id])}`);
+      }
+      if (path[2] === "absences") {
+        const key = item => `${item.employeeId}|${item.type}|${item.from}|${item.to}`;
+        const before = Array.isArray(change.before) ? change.before : [], after = Array.isArray(change.after) ? change.after : [];
+        const had = new Set(before.map(key)), has = new Set(after.map(key));
+        const line = (item, verb) => `${item.type === "sick" ? "Krank" : "Urlaub"} · ${name(item.employeeId)} · ${dayText(item.from)}${item.to !== item.from ? " bis " + dayText(item.to) : ""} ${verb}`;
+        return [...after.filter(item => !had.has(key(item))).map(item => line(item, "eingetragen")),
+          ...before.filter(item => !has.has(key(item))).map(item => line(item, "entfernt"))];
+      }
+      if (path[2] === "salesByDate") return [path[3] ? `Umsatz ${dayText(path[3])} geändert` : "Umsätze geändert"];
+      if (path[2] === "vacationCalendar") return ["Urlaubswünsche geändert"];
+      return null;
+    }
+    if (path[1] === "wochenplan_master_v10") {
+      if (path[2] !== "employees") return ["Teamdaten geändert"];
+      const before = Array.isArray(change.before) ? change.before : [], after = Array.isArray(change.after) ? change.after : [];
+      const lines = [];
+      for (const person of after) {
+        const old = before.find(item => item.id === person.id);
+        if (!old) lines.push(`Team · ${person.name || person.id} hinzugefügt`);
+        else if (!equal(old, person)) lines.push(`Team · ${person.name || person.id} geändert`);
+      }
+      for (const person of before) if (!after.some(item => item.id === person.id)) lines.push(`Team · ${person.name || person.id} entfernt`);
+      return lines.length ? lines : ["Teamdaten geändert"];
+    }
+    return null;
+  }
   function affectsCell(change, day, employee) {
     const p = change.path || [];
     if (p[1] !== "wochenplan_plan_v10") return false;
@@ -113,5 +174,5 @@
     return { visible, leftoverIndices };
   }
   const pending = proposal => items(proposal).filter(item => item.status === "pending").map(item => item.change);
-  root.WochenplanProposals = Object.freeze({ equal, clean, diff: (a, b) => diff(clean(a), clean(b)), conflicts, apply, rebase, affectsCell, items, pending, reviewItems });
+  root.WochenplanProposals = Object.freeze({ equal, clean, diff: (a, b) => diff(clean(a), clean(b)), conflicts, apply, rebase, describe, affectsCell, items, pending, reviewItems });
 })(typeof window === "undefined" ? globalThis : window);

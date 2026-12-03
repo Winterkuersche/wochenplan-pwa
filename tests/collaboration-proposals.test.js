@@ -102,3 +102,51 @@ test('pending indicators target only affected shifts, new days and absence days'
     assert.deepEqual(plan(result).absences, sick);
   });
 }
+
+// --- describe: lesbare Zeilen für Verlauf und Vergleich -------------------------------
+{
+  const { loadScripts } = require('./test-helpers');
+  const P = loadScripts(['collaboration-proposals.js'], {}).WochenplanProposals;
+  const employees = [{ id: 'emp_5', name: 'Beispiel, Berta' }, { id: 'emp_6', name: 'Muster, Max' }];
+  const plan = (...rest) => ['storage', 'wochenplan_plan_v10', ...rest];
+  const lines = (change) => Array.from(P.describe(change, employees) || ['<null>']);
+
+  test('a shift change reads as weekday, person and times', () => {
+    assert.deepEqual(lines({ path: plan('schedule', '2026-11-24', 'emp_5'), before_exists: true, after_exists: true,
+      before: { type: 'shift', code: 'FLEX', start: '10:00', end: '16:00' }, after: { type: 'shift', code: 'FLEX', start: '09:00', end: '14:00' } }),
+    ['Di 24.11. · Beispiel, Berta · 10:00–16:00 → 09:00–14:00']);
+    assert.deepEqual(lines({ path: plan('schedule', '2026-11-24', 'emp_5'), before_exists: false, after_exists: true,
+      before: null, after: { type: 'shift', start: '09:00', end: '14:00', specialWork: { start: '07:00', end: '08:00' } } }),
+    ['Di 24.11. · Beispiel, Berta · frei → 09:00–14:00 + Sonderzeit 07:00–08:00']);
+    assert.deepEqual(lines({ path: plan('schedule', '2026-11-28', 'unknown'), before_exists: true, after_exists: false,
+      before: { type: 'external-help', start: '09:00', end: '12:00' }, after: null }),
+    ['Sa 28.11. · unknown · Aushilfe 09:00–12:00 → frei']);
+  });
+
+  test('a whole day lists only the people whose entry changed', () => {
+    const same = { type: 'shift', start: '09:00', end: '13:00' };
+    assert.deepEqual(lines({ path: plan('schedule', '2026-11-24'), before_exists: true, after_exists: true,
+      before: { emp_5: same, emp_6: same }, after: { emp_5: same, emp_6: { type: 'shift', start: '14:00', end: '19:00' } } }),
+    ['Di 24.11. · Muster, Max · 09:00–13:00 → 14:00–19:00']);
+  });
+
+  test('technical timestamps disappear, freezing a month is named', () => {
+    assert.deepEqual(lines({ path: plan('monthlyPlanBaselines', '2026-11', 'changeTimestamps', '2026-11-24::emp_5'), before_exists: true, after_exists: true, before: 'a', after: 'b' }), []);
+    assert.deepEqual(lines({ path: plan('monthlyPlanBaselines', '2026-11', 'entries'), before_exists: true, after_exists: true, before: {}, after: {} }), []);
+    assert.deepEqual(lines({ path: plan('monthlyPlanBaselines', '2026-12'), before_exists: false, after_exists: true, before: null, after: {} }), ['Monatsplan 2026-12 festgeschrieben']);
+  });
+
+  test('absences, team and other areas get a plain sentence', () => {
+    const vacation = { id: '1', employeeId: 'emp_5', type: 'vacation', from: '2026-12-07', to: '2026-12-12' };
+    const sick = { id: '2', employeeId: 'emp_6', type: 'sick', from: '2026-12-01', to: '2026-12-01' };
+    assert.deepEqual(lines({ path: plan('absences'), before_exists: true, after_exists: true, before: [vacation], after: [sick] }),
+      ['Krank · Muster, Max · Di 01.12. eingetragen', 'Urlaub · Beispiel, Berta · Mo 07.12. bis Sa 12.12. entfernt']);
+    assert.deepEqual(lines({ path: ['storage', 'wochenplan_master_v10', 'employees'], before_exists: true, after_exists: true,
+      before: employees, after: [{ id: 'emp_5', name: 'Beispiel, Berta', target: '20:00' }, { id: 'emp_7', name: 'Neu, Nina' }] }),
+    ['Team · Beispiel, Berta geändert', 'Team · Neu, Nina hinzugefügt', 'Team · Muster, Max entfernt']);
+    assert.deepEqual(lines({ path: plan('salesByDate', '2026-12-01'), before: 1, after: 2 }), ['Umsatz Di 01.12. geändert']);
+    assert.deepEqual(lines({ path: plan('vacationCalendar', 'requests'), before: [], after: [] }), ['Urlaubswünsche geändert']);
+    assert.deepEqual(lines({ path: plan('somethingNew') }), ['<null>'], 'Unbekanntes wird weiter ausführlich gezeigt');
+    assert.deepEqual(lines({ action: 'grant' }), ['<null>']);
+  });
+}
