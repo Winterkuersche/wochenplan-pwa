@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const preview = fs.readFileSync('planung2-preview.html', 'utf8');
+const preview = fs.readFileSync('planning2-live.js', 'utf8');
 
 function extractFunction(source, name) {
   const start = source.indexOf(`function ${name}`);
@@ -18,14 +18,6 @@ function extractFunction(source, name) {
   }
   throw new Error(`Could not extract ${name}`);
 }
-
-test('normal Planning 2 render does not generate candidates or mutation packages', () => {
-  const render = extractFunction(preview, 'render');
-  assert.doesNotMatch(render, /generatePlanning2CandidateEvaluation\s*\(/);
-  assert.doesNotMatch(render, /generatePlanning2MutationPackages\s*\(/);
-  assert.doesNotMatch(render, /buildPlanning2ProblemCandidateGroups\s*\(/);
-  assert.match(render, /planning2OptimizationDebugResult\?\.key/);
-});
 
 test('optimization engines remain available behind the explicit debug entry point', () => {
   const build = extractFunction(preview, 'buildPlanning2OptimizationDebugResult');

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const centralTime = require('../time-utils.js');
 
-const preview = fs.readFileSync('planung2-preview.html', 'utf8');
+const preview = fs.readFileSync('planning2-live.js', 'utf8');
 function extract(name) { const start=preview.indexOf(`function ${name}`); assert.notEqual(start,-1); let depth=0,open=false; for(let i=start;i<preview.length;i++){if(preview[i]==='{'){depth++;open=true}else if(preview[i]==='}'&&--depth===0&&open)return preview.slice(start,i+1)} throw Error(name) }
 function api(followUp) {
   const c=vm.createContext({Date, getBusinessRequiredBreakMinutes:centralTime.getBusinessRequiredBreakMinutes, getWorkedMinutesFromRange:centralTime.getWorkedMinutesFromRange});

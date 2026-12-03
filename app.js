@@ -2352,50 +2352,6 @@ function updateBackupInfoLabel() {
   }
 }
 
-function collectPlanning2TransferSnapshot() {
-  const planData = loadJson(PLAN_KEY, defaultPlanState());
-  if (planData && typeof planData === "object") {
-    delete planData.salesByDate;
-    // Monats-Baselines sind ein garantierter Teil der Transfer-Schnittstelle, nicht nur zufälliger Plan-Inhalt.
-    planData.monthlyPlanBaselines = cloneMonthlyPlanValue(planData.monthlyPlanBaselines) || {};
-  }
-
-  return {
-    format: "wochenplan-planning2-transfer",
-    version: 1,
-    createdAt: new Date().toISOString(),
-    master: loadJson(MASTER_KEY, defaultMasterState()),
-    plan: planData
-  };
-}
-
-async function exportPlanning2Transfer() {
-  try {
-    flushPendingAutoSave();
-    saveAppState();
-    const snapshot = collectPlanning2TransferSnapshot();
-    const filename = `wochenplan-planung-2-${formatIsoDateForFileName()}.json`;
-    const file = typeof File === "function"
-      ? new File([JSON.stringify(snapshot, null, 2)], filename, { type: "application/json" })
-      : null;
-
-    if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({
-        title: "Planung-2-Testdaten",
-        text: "Stammdaten und aktueller Plan für Planung 2",
-        files: [file]
-      });
-      return;
-    }
-
-    triggerBackupDownload(snapshot, filename);
-    alert("Planung-2-Testdaten wurden exportiert. Öffne Planung 2 und wähle dort „Testdaten übernehmen“.");
-  } catch (error) {
-    if (error?.name === "AbortError") return;
-    alert("Planung-2-Testdaten konnten nicht bereitgestellt werden.");
-  }
-}
-
 function exportBackup() {
   try {
     if (localDataStore.problemKind === "stale") {
@@ -3898,10 +3854,6 @@ btnOverviewUploadEl?.addEventListener("click", async () => {
 
 btnExportBackupEl?.addEventListener("click", () => {
   exportBackup();
-});
-
-document.getElementById("btnExportPlanning2")?.addEventListener("click", async () => {
-  await exportPlanning2Transfer();
 });
 
 btnImportBackupEl?.addEventListener("click", () => {

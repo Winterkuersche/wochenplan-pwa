@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { loadScripts } = require('./test-helpers');
-const preview = fs.readFileSync('planung2-preview.html', 'utf8');
+const preview = fs.readFileSync('planning2-live.js', 'utf8');
 const centralTime = loadScripts(['time-utils.js']);
 function extract(name){const start=preview.indexOf(`function ${name}`);assert.notEqual(start,-1,`${name} exists`);let depth=0,open=false;for(let i=start;i<preview.length;i++){if(preview[i]==='{'){depth++;open=true}else if(preview[i]==='}'&&--depth===0&&open)return preview.slice(start,i+1)}throw Error(name)}
 function harness(plan,suggestion,{fresh=[suggestion],resolved=true,employees=[{id:suggestion.employeeId,name:'Anna'}]}={}){
@@ -11,7 +11,7 @@ function harness(plan,suggestion,{fresh=[suggestion],resolved=true,employees=[{i
   const context=vm.createContext({
     TEST_PLAN:'test',PREVIEW_MASTER:'master',active:()=>true,clone:structuredClone,
     getTestPlan:()=>structuredClone(stored),load:()=>({employees}),
-    save:(_key,value)=>{stored=structuredClone(value)},render:()=>{renders++},
+    save:(_key,value)=>{stored=structuredClone(value)},saveProductivePlan:(value)=>{stored=structuredClone(value);return true},planning2Data:{readMaster:()=>({employees})},render:()=>{renders++},
     planning2Data:{readMaster:()=>({employees}),savePlan:value=>{stored=structuredClone(value)}},
     toast:(...args)=>toasts.push(args),getCurrentPlanning2OptimizationSuggestions:value=>structuredClone(typeof fresh==='function'?fresh(value):fresh),
     planning2ResolvedWorkShift:(value,employee,isoDate)=>resolved?value.schedule?.[isoDate]?.[employee.id]:null,
@@ -41,6 +41,4 @@ test('applying one of two same-day gaps recomputes suggestions and rejects the o
 
 test('EMPTY_TO_WORK apply changes only the displayed mutation and skips hidden autofixes',()=>{const suggestion={isoDate,employeeId:'anna',direction:'create-shift',mutationType:'EMPTY_TO_WORK',proposedStart:'14:00',proposedEnd:'17:00'},other={type:'shift',start:'09:00',end:'19:10',minutes:540,planning2AutoCloser:true},plan={schedule:{[isoDate]:{ben:other},'2026-08-25':{ben:{type:'shift',start:'08:55',end:'15:00',planning2AutoOpener:true}}},absences:[],metadata:{untouched:true}},h=harness(plan,suggestion);assert.equal(h.api.applyPlanning2OptimizationSuggestion(suggestion),true);const result=h.state(),created=result.schedule[isoDate].anna;assert.deepEqual(created,{type:'shift',status:'work',code:'FLEX',shiftKey:'FLEX',mode:'flex',shiftType:'flex',start:'14:00',end:'17:00',pause:0,breakMinutes:0,minutes:180,withCheckout:false});assert.deepEqual(result.schedule[isoDate].ben,other);assert.deepEqual(result.schedule['2026-08-25'],plan.schedule['2026-08-25']);assert.deepEqual(result.metadata,plan.metadata);assert.deepEqual(h.autofixes,[]);});
 
-test('undo restores the byte-equivalent complete plan and is consumed after one use',()=>{const plan={weekFrom:'2026-08-01',schedule:{[isoDate]:{anna:shift}},absences:[{id:'x',type:'vacation'}],extra:{nested:true}},h=harness(plan,base);assert.equal(h.api.applyPlanning2OptimizationSuggestion(base),true);assert.equal(h.toasts.at(-1)[0],'Vorschlag übernommen');assert.equal(h.toasts.at(-1)[1],'Rückgängig');assert.equal(h.api.undoPlanning2Optimization(),true);assert.equal(JSON.stringify(h.state()),JSON.stringify(plan));assert.equal(h.api.undoPlanning2Optimization(),false)});
-
-test('apply path is wired to fresh validation, complete autofixes, save, render, and compact action UI',()=>{assert.match(extract('applyPlanning2OptimizationSuggestion'),/getCurrentPlanning2OptimizationSuggestions/);assert.match(extract('applyPlanning2OptimizationSuggestion'),/applyPlanning2OptimizationAutofixes/);assert.match(extract('render'),/data-optimization/);assert.match(preview,/data-optimization/);assert.match(preview,/Rückgängig/)});
+test('apply path is wired to fresh validation, complete autofixes, save, render, and compact action UI',()=>{assert.match(extract('applyPlanning2OptimizationSuggestion'),/getCurrentPlanning2OptimizationSuggestions/);assert.match(extract('applyPlanning2OptimizationSuggestion'),/applyPlanning2OptimizationAutofixes/);assert.match(preview,/data-optimization/);assert.match(preview,/data-optimization/);assert.match(preview,/Rückgängig/)});

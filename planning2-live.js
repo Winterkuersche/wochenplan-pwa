@@ -1,7 +1,5 @@
 'use strict';
 (function(){
-const PREVIEW_MASTER='wochenplan_master_v10_planning2_preview';
-const TEST_PLAN='wochenplan_plan_v10_planning2_preview';
 // The A–D engine stays wired for development, but productive Planning 2 is manual-first for now.
 let PLANNING2_SUGGESTIONS_ENABLED=false;
 const planning2Data=Planning2DataAdapter.createPlanning2DataAdapter(localStorage);
@@ -20,13 +18,8 @@ function undoPlanning2Change(){
 const demand=[['📦 ✨','Ware · Pflege'],['✨','Pflege'],['🚚','Lieferung'],['📦📦','hoher Warenbedarf'],['🔥 🚚','Umsatz · Lieferung'],['🔥 ✨ 📦','Umsatz · Optik · Ware']];
 let d=new Date(); d.setDate(1); let activeWeek=0; let editing=null; let planning2MultiShift=null; let planning2MultiSource="Mehrfach";
 const pad=n=>String(n).padStart(2,'0'),iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()),hm=m=>Math.floor(Math.max(0,m)/60)+':'+pad(Math.max(0,m)%60);
-function load(k,f){try{let v=JSON.parse(localStorage.getItem(k));return v??f}catch{return f}}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
 function clone(v){return JSON.parse(JSON.stringify(v))}
 function getTestPlan(){let p=planning2Data.readPlan();p.schedule=p.schedule||{};p.absences=Array.isArray(p.absences)?p.absences:[];p.monthlyPlanBaselines=typeof normalizeMonthlyPlanBaselines==='function'?normalizeMonthlyPlanBaselines(p.monthlyPlanBaselines):(p.monthlyPlanBaselines||{});return p}
-function normalizePlanning2Transfer(data){let source=data?.format==='wochenplan-planning2-transfer'?data:data?.storage?{master:data.storage.wochenplan_master_v10,plan:data.storage.wochenplan_plan_v10}:null;if(!source||!source.master||!Array.isArray(source.master.employees)||!source.plan||typeof source.plan!=='object'||Array.isArray(source.plan))throw new Error('Die Datei enthält keine gültigen Stammdaten und keinen gültigen Plan.');let master=clone(source.master),plan=clone(source.plan);plan.schedule=plan.schedule&&typeof plan.schedule==='object'&&!Array.isArray(plan.schedule)?plan.schedule:{};plan.absences=Array.isArray(plan.absences)?plan.absences:[];delete plan.salesByDate;return{master,plan}}
-function importPlanning2Data(data){let transfer=normalizePlanning2Transfer(data);save(PREVIEW_MASTER,transfer.master);save(TEST_PLAN,transfer.plan);if(transfer.plan.weekFrom){let x=new Date(transfer.plan.weekFrom+'T00:00:00');if(!isNaN(x))d=new Date(x.getFullYear(),x.getMonth(),1)}activeWeek=0;render();let status=document.getElementById('planung2RuntimeStatus');status.hidden=true;status.classList.remove('error');toast('Testdaten übernommen')}
-function handlePlanning2File(file){if(!file)return;let reader=new FileReader();reader.onload=()=>{try{importPlanning2Data(JSON.parse(typeof reader.result==='string'?reader.result:''))}catch(error){window.planning2ShowRuntimeError(error?.message||'Die Datei konnte nicht übernommen werden.')}};reader.onerror=()=>window.planning2ShowRuntimeError('Die ausgewählte Datei konnte nicht gelesen werden.');reader.readAsText(file)}
 function monday(x){let r=new Date(x),n=r.getDay()||7;r.setDate(r.getDate()-n+1);r.setHours(0,0,0,0);return r}
 function weeks(){let first=new Date(d.getFullYear(),d.getMonth(),1),last=new Date(d.getFullYear(),d.getMonth()+1,0),cur=monday(first),out=[];while(cur<=last){let w=[];for(let i=0;i<6;i++){let x=new Date(cur);x.setDate(cur.getDate()+i);w.push(x)}out.push(w);cur.setDate(cur.getDate()+7)}return out}
 function mins(v){if(!/^\d{1,2}:\d{2}$/.test(v||''))return 0;let[a,b]=v.split(':').map(Number);return a*60+b}

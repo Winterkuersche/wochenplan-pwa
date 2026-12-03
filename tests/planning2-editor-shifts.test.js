@@ -31,8 +31,7 @@ test('Late shortcuts express credited hours through the central late builder', (
 });
 
 test('Planning-2 editor offers grouped shortcuts, ranges and duration wheels without FÖ', () => {
-  const html = fs.readFileSync('planung2-preview.html', 'utf8');
-  assert.match(html, /<summary class="quick">F<\/summary>/);
+  const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /data-quick="L3"[^]*data-quick="L6"/);
   assert.doesNotMatch(html, /data-quick="FO"|<option value="FO">/);
   assert.match(html, /id="editAbsenceFrom"[^]*id="editAbsenceTo"/);

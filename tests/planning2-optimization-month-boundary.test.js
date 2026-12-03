@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const preview = fs.readFileSync('planung2-preview.html', 'utf8');
+const preview = fs.readFileSync('planning2-live.js', 'utf8');
 function extract(name) {
   const start = preview.indexOf(`function ${name}`);
   assert.notEqual(start, -1, `${name} exists`);

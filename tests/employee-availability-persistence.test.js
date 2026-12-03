@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const app = fs.readFileSync('app-storage.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8');
-const preview = fs.readFileSync('planung2-preview.html', 'utf8');
+const preview = fs.readFileSync('planning2-live.js', 'utf8');
 
 function extract(name) {
   const start = app.indexOf(`function ${name}`);
@@ -25,10 +25,8 @@ test('employee normalization and master persistence retain availability and pref
   }
 });
 
-test('backup import normalizes restored employees and Planning 2 transfer keeps master data', () => {
+test('backup import normalizes restored employees', () => {
   assert.match(extract('importBackupFromObject'), /normalizeEmployee\(employee, index\)/);
-  assert.match(extract('collectPlanning2TransferSnapshot'), /master: loadJson\(MASTER_KEY, defaultMasterState\(\)\)/);
-  assert.match(preview, /let master=clone\(source\.master\)/);
 });
 
 test('iPhone layout stacks availability controls and keeps touch-sized inputs', () => {
