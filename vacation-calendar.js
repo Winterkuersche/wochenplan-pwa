@@ -60,6 +60,29 @@
     if (problem) throw new Error(problem);
     return next;
   }
+  // Übernahme: Welche Urlaubswünsche eines Jahres lassen sich als genehmigter Urlaub
+  // eintragen? Nichts wird überschrieben: Wünsche, die eine vorhandene Abwesenheit oder
+  // schon geplante Schichten berühren, werden ausgelassen und begründet.
+  function planApproval({ data, absences = [], schedule = {}, employees = [], year }) {
+    datesForYear(year);
+    const first = `${year}-01-01`, last = `${year}-12-31`;
+    const result = { create: [], already: [], skipped: [] };
+    const requests = (data?.requests || []).filter(item => item.from <= last && item.to >= first)
+      .slice().sort((a, b) => a.from.localeCompare(b.from) || a.employeeName.localeCompare(b.employeeName, "de"));
+    for (const request of requests) {
+      const person = (employees || []).find(item => item.id === request.employeeId);
+      const entry = { requestId: request.id, employeeId: request.employeeId, name: person?.name || request.employeeName, from: request.from, to: request.to };
+      if (!person) { result.skipped.push({ ...entry, reason: "Person ist nicht mehr im Team" }); continue; }
+      const own = (absences || []).filter(item => item?.employeeId === request.employeeId);
+      if (own.some(item => item.type === "vacation" && item.from <= request.from && item.to >= request.to)) { result.already.push(entry); continue; }
+      const overlap = own.find(item => item.from <= request.to && item.to >= request.from);
+      if (overlap) { result.skipped.push({ ...entry, reason: overlap.type === "sick" ? "überschneidet sich mit einer Krankmeldung" : "überschneidet sich mit eingetragenem Urlaub" }); continue; }
+      const planned = Object.keys(schedule || {}).some(iso => iso >= request.from && iso <= request.to && schedule[iso]?.[request.employeeId]?.type === "shift");
+      if (planned) { result.skipped.push({ ...entry, reason: "in dem Zeitraum sind schon Schichten geplant" }); continue; }
+      result.create.push(entry);
+    }
+    return result;
+  }
   function peopleForYear(employees, year) {
     datesForYear(year);
     return (employees || []).filter(person => (!person.activeFromMonth || person.activeFromMonth <= `${year}-12`) &&
@@ -306,5 +329,5 @@
       });
       </script></html>`;
   }
-  return { emptyData, validateData, validateRequest, copyData, saveRequest, peopleForYear, datesForYear, countVacationDays, totalsByPerson, personLabels, wrapName, buildSheets, buildExportModel, renderSheet, printDocument, layout };
+  return { emptyData, validateData, validateRequest, copyData, saveRequest, planApproval, peopleForYear, datesForYear, countVacationDays, totalsByPerson, personLabels, wrapName, buildSheets, buildExportModel, renderSheet, printDocument, layout };
 });

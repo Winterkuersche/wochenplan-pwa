@@ -144,6 +144,72 @@
       : "Für dieses Jahr sind keine Schulferien hinterlegt." + (holidays().length ? "" : " Feiertage sind ebenfalls nicht hinterlegt.");
     draftCount(); preview();
   }
+  // --- Übernahme der Wünsche als genehmigter Urlaub -----------------------------------
+  let approvalUndo = null;
+  const approvalDate = iso => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+  const approvalSay = (text, error = false) => { el("vacationApprovalMessage").textContent = text; el("vacationApprovalMessage").classList.toggle("isError", error); };
+  const absenceSignature = () => JSON.stringify(state.absences || []);
+  function approvalPlan() {
+    return api.planApproval({ data: state.vacationCalendar, absences: state.absences || [], schedule: state.schedule || {}, employees: state.employees || [], year: selectedYear() });
+  }
+  function closeApproval() { el("vacationApprovalPreview").hidden = true; }
+  function showApproval() {
+    try {
+      if (dirty || distribution) throw new Error("Bitte die offene Eingabe oder Urlaubsverteilung zuerst abschließen oder verwerfen.");
+      const plan = approvalPlan(), year = selectedYear();
+      const parts = [];
+      parts.push(plan.create.length ? `${plan.create.length} ${plan.create.length === 1 ? "Wunsch wird" : "Wünsche werden"} für ${year} als Urlaub eingetragen.` : `Für ${year} gibt es nichts Neues zu übernehmen.`);
+      if (plan.already.length) parts.push(`${plan.already.length} ${plan.already.length === 1 ? "ist" : "sind"} schon als Urlaub eingetragen.`);
+      if (plan.skipped.length) parts.push(`${plan.skipped.length} ${plan.skipped.length === 1 ? "wird" : "werden"} ausgelassen:`);
+      el("vacationApprovalSummary").textContent = parts.join(" ");
+      const list = el("vacationApprovalSkipped"); list.replaceChildren();
+      for (const item of plan.skipped) {
+        const li = document.createElement("li");
+        li.textContent = `${item.name}, ${approvalDate(item.from)} bis ${approvalDate(item.to)}: ${item.reason}`;
+        list.append(li);
+      }
+      el("vacationApprovalConfirm").disabled = plan.create.length === 0;
+      el("vacationApprovalPreview").hidden = false;
+      approvalSay("");
+    } catch (error) { closeApproval(); approvalSay(error.message, true); }
+  }
+  function confirmApproval() {
+    try {
+      if (dirty || distribution) throw new Error("Bitte die offene Eingabe oder Urlaubsverteilung zuerst abschließen oder verwerfen.");
+      const plan = approvalPlan();
+      if (!plan.create.length) { showApproval(); return; }
+      flushPendingAutoSave();
+      if (localDataStore.blocked || !localDataStore.isCurrent()) throw new Error("Der gespeicherte Plan wurde inzwischen geändert. Bitte die App neu laden.");
+      const before = { absences: JSON.parse(absenceSignature()), schedule: JSON.parse(JSON.stringify(state.schedule || {})) };
+      let next = state.absences || [];
+      for (const item of plan.create) next = replaceAbsenceCoverage(next, item.employeeId, item.from, item.to, "vacation", "");
+      state.absences = normalizeAbsences(next);
+      for (const employeeId of new Set(plan.create.map(item => item.employeeId))) syncVacationScheduleFromAbsences(employeeId);
+      if (!saveAppState()) { state.absences = before.absences; state.schedule = before.schedule; throw new Error(saveStatusMessage || "Speichern fehlgeschlagen. Es wurde nichts übernommen."); }
+      approvalUndo = { before, after: absenceSignature() };
+      closeApproval();
+      el("vacationApprovalUndo").hidden = false;
+      approvalSay(`${plan.create.length} ${plan.create.length === 1 ? "Urlaub" : "Urlaube"} eingetragen. Zu sehen im Reiter „Laufendes Jahr“, Jahr ${selectedYear()}.`);
+      renderAll();
+    } catch (error) { approvalSay(error.message, true); }
+  }
+  function undoApproval() {
+    try {
+      if (!approvalUndo) return;
+      if (absenceSignature() !== approvalUndo.after) { approvalUndo = null; el("vacationApprovalUndo").hidden = true; throw new Error("Seit der Übernahme wurden Abwesenheiten geändert. Bitte einzelne Urlaube im Reiter „Laufendes Jahr“ anpassen."); }
+      flushPendingAutoSave();
+      const current = { absences: state.absences, schedule: state.schedule };
+      state.absences = approvalUndo.before.absences; state.schedule = approvalUndo.before.schedule;
+      if (!saveAppState()) { state.absences = current.absences; state.schedule = current.schedule; throw new Error(saveStatusMessage || "Rückgängig fehlgeschlagen."); }
+      approvalUndo = null; el("vacationApprovalUndo").hidden = true; closeApproval();
+      approvalSay("Übernahme zurückgenommen.");
+      renderAll();
+    } catch (error) { approvalSay(error.message, true); }
+  }
+  el("vacationApprovalOpen").addEventListener("click", showApproval);
+  el("vacationApprovalCancel").addEventListener("click", closeApproval);
+  el("vacationApprovalConfirm").addEventListener("click", confirmApproval);
+  el("vacationApprovalUndo").addEventListener("click", undoApproval);
   for (const [id, open] of [["vacationCalendarExpand", true], ["vacationCalendarCollapse", false]]) el(id).addEventListener("click", () => {
     for (const details of el("vacationCalendarRequests").querySelectorAll("details")) details.open = open;
   });
