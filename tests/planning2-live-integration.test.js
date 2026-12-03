@@ -30,7 +30,7 @@ test('Planning 2 overlays and toast are inside the shared CSS host scope', () =>
   const week = sectionMarkup('weekView');
   assert.match(liveCss, /^#weekView\s*\{/);
   assert.doesNotMatch(liveCss, /^#planning2View\s*\{/);
-  for (const id of ['editorOverlay', 'candidateDebugOverlay', 'toast']) {
+  for (const id of ['editorOverlay', 'toast']) {
     assert.match(week, new RegExp(`id=\"${id}\"`));
   }
 });
@@ -96,15 +96,17 @@ test('normal render remains fast and the baseline stays available', () => {
   assert.match(live, /createMonthlyPlanBaseline/);
 });
 
-test('the targeted suggestions window is removed from the productive planner', () => {
+test('the old suggestion engine is removed from the productive planner', () => {
   const index = fs.readFileSync(__dirname + '/../index.html', 'utf8');
   const sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
-  assert.doesNotMatch(live, /Targeted|data-targeted/);
-  assert.doesNotMatch(index, /targetedSuggestions|planning2-targeted-suggestions\.js/);
-  assert.doesNotMatch(sw, /planning2-targeted-suggestions\.js/);
-  // Tageshinweise und automatische Korrekturen nutzen weiterhin den gemeinsamen Rechenkern.
-  assert.match(live, /generatePlanning2EmptyDayCandidates/);
-  assert.match(live, /generatePlanning2ExistingShiftMutationEvaluation/);
+  assert.doesNotMatch(live, /Targeted|data-targeted|PLANNING2_SUGGESTIONS_ENABLED|Planning2OptimizationDebug/);
+  assert.doesNotMatch(live, /generatePlanning2\w*Candidate|MutationPackage|applyPlanning2OptimizationSuggestion|data-optimization|data-candidate-problem/);
+  assert.doesNotMatch(index, /targetedSuggestions|candidateDebug|planningSuggestionsToggle|Vorschläge auf Abruf/);
+  assert.doesNotMatch(index + sw, /planning2-targeted-suggestions\.js|planning2-mutation-packages\.js/);
+  // Tageshinweise und automatische Korrekturen bleiben.
+  for (const name of ['evaluateResolvedDayCoverage', 'buildPlanning2OptimizationContext', 'getPlanning2RelevantWarningFacts', 'applyPlanning2SavedDayAutofixes']) {
+    assert.match(live, new RegExp(`function ${name}\\(`), `${name} fehlt`);
+  }
 });
 
 test('productive UI derives red week tabs from the existing coverage and carryover facts', () => {
@@ -113,13 +115,6 @@ test('productive UI derives red week tabs from the existing coverage and carryov
   assert.match(live, /weekFacts\[i\]\.hasOpenWarnings\?'hasProblems'/);
   assert.match(liveCss, /\.weeks button\.hasProblems/);
   assert.match(liveCss, /\.weeks button\.hasProblems\.on/);
-});
-
-test('remaining suggestion controls stay centrally switched off', () => {
-  assert.match(live, /let PLANNING2_SUGGESTIONS_ENABLED=false/);
-  assert.doesNotMatch(live, /planningSuggestionsToggle/);
-  assert.doesNotMatch(fs.readFileSync(__dirname + '/../index.html', 'utf8'), /planningSuggestionsToggle|Vorschläge auf Abruf/);
-  assert.doesNotMatch(live, /PLANNING2_SUGGESTIONS_ENABLED=(?!false)/);
 });
 
 test('compact persisted baseline change view remains mobile-first and human-readable', () => {

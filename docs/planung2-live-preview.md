@@ -14,6 +14,15 @@ das Vorschlagsfenster (`planning2-targeted-suggestions.js`) und die Testdaten-Ü
 entfernt. Die Regeltests laufen seitdem gegen `planning2-live.js`, also gegen die
 echte App.
 
+## Rechenkern der Vorschläge (entfernt)
+
+Seit V9.25.4 ist auch der abgeschaltete Rechenkern der „Vorschläge auf Abruf“ entfernt:
+Kandidaten- und Paketberechnung (`planning2-mutation-packages.js`), das Übernehmen von
+Vorschlägen und die Entwickler-Ansicht „Alternativen“. Geblieben sind Besetzungsprüfung,
+Tageshinweise, Wochen- und GFB-Summen sowie die automatischen Korrekturen beim Speichern
+(08:55-Übertrag, 19:10-Abschluss). Abschnitte weiter unten, die Vorschläge beschreiben,
+gelten nur noch als Rückblick.
+
 ## Aktueller Funktionsumfang
 
 Die produktive App nutzt manuelle Schichteingaben und Besetzungshinweise.

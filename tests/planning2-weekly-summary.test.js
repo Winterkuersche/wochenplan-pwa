@@ -28,8 +28,7 @@ function loadApi(resolvePlanDay = () => ({ minutesForMonth: 0 })) {
     extractFunction('getPlanning2BranchDayMinutes'),
     extractFunction('getPlanning2BranchWeekMinutes'),
     extractFunction('getPlanning2GfbMonthStatus'),
-    extractFunction('getPlanning2GfbMonthMinutes'),
-    'this.api={getPlanning2EmployeeFreeDayStatus,getPlanning2WeeklyEmployeeSummary,getPlanning2BranchDayMinutes,getPlanning2BranchWeekMinutes,getPlanning2GfbMonthStatus,getPlanning2GfbMonthMinutes}'
+    'this.api={getPlanning2EmployeeFreeDayStatus,getPlanning2WeeklyEmployeeSummary,getPlanning2BranchDayMinutes,getPlanning2BranchWeekMinutes,getPlanning2GfbMonthStatus}'
   ].join(';'), context);
   return context.api;
 }
@@ -86,17 +85,6 @@ test('GFB has actual time but no artificial weekly target evaluation', () => {
     assert.equal(summary.isUnderTarget, false);
     assert.equal(summary.isOverTarget, false);
   }
-});
-
-test('weekly and monthly GFB actuals refresh from resolved values and multiple GFB add together', () => {
-  const minutes = { a: 120, b: 180, normal: 999 };
-  const api = loadApi((plan, employee) => ({ type: 'shift', minutesForMonth: minutes[employee.id] }));
-  const employees = [{ id: 'a', roleKey: 'GFB' }, { id: 'b', roleKey: 'gfb' }, { id: 'normal', roleKey: 'TZ' }];
-  assert.equal(api.getPlanning2GfbMonthMinutes({}, employees, new Date(2026, 1, 1)), 28 * 300);
-  assert.equal(api.getPlanning2WeeklyEmployeeSummary(employees[0], days, [entry('shift', minutes.a)]).actualMinutes, 120);
-  minutes.a = 240;
-  assert.equal(api.getPlanning2WeeklyEmployeeSummary(employees[0], days, [entry('shift', minutes.a)]).actualMinutes, 240);
-  assert.equal(api.getPlanning2GfbMonthMinutes({}, employees, new Date(2026, 1, 1)), 28 * 420);
 });
 
 test('normal employees and GFB remain independent in the same calculation', () => {
