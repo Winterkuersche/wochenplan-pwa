@@ -5226,3 +5226,8 @@ body.dark .vacationTabs button.active { background: #f2f2f2; color: #111; border
 
 /* Änderungsverlauf: eine lesbare Zeile je Änderung. */
 .sharedChangeLine { margin: 4px 0; font-size: .95rem; }
+
+/* Daten & Sicherung: selten Gebrauchtes liegt unter „Verwaltung & Notfall“. */
+.dataAdvanced { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.dataAdvanced > summary { font-weight: 800; }
+.dataAdvanced[open] > summary { margin-bottom: 10px; }
