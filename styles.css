@@ -5231,3 +5231,7 @@ body.dark .vacationTabs button.active { background: #f2f2f2; color: #111; border
 .dataAdvanced { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 .dataAdvanced > summary { font-weight: 800; }
 .dataAdvanced[open] > summary { margin-bottom: 10px; }
+
+/* Urlaubsplanung: Die Druckvorschau ist lang und bleibt zu, bis man sie braucht. */
+.vacationCalendarPreviewSection > summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.vacationCalendarPreviewSection[open] > summary { margin-bottom: 8px; }
