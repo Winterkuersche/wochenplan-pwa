@@ -22,7 +22,7 @@ test('rarely used and emergency actions live under one collapsed section', () =>
   assert.match(advanced, /^<details id="sharedAdvanced" class="dataAdvanced"><summary>Verwaltung &amp; Notfall<\/summary>/);
   assert.doesNotMatch(advanced.slice(0, 60), / open/);
   for (const id of ['btnSharedRefresh', 'btnSharedAdopt', 'btnSharedSave', 'sharedCompare', 'btnSharedConfirmSave', 'sharedReason', 'btnSharedPropose',
-    'sharedOwner', 'btnSharedInvite', 'sharedPublicationsSection', 'sharedSnapshotsSection', 'btnSharedRestore', 'btnSharedArchive']) {
+    'sharedOwner', 'btnSharedInvite', 'sharedSnapshotsSection', 'btnSharedRestore', 'btnSharedArchive']) {
     assert.match(advanced, new RegExp(`id="${id}"`), `${id} fehlt in Verwaltung & Notfall`);
     assert.doesNotMatch(top, new RegExp(`id="${id}"`), `${id} steht noch oben`);
   }
@@ -33,4 +33,11 @@ test('the section opens by itself when there is something to do', () => {
   assert.match(panel, /if\(\["compare","attention","offline"\]\.includes\(status\.mode\)\|\|!branch\.can_edit\) el\("sharedAdvanced"\)\.open=true;/);
   assert.match(panel, /el\("sharedDelegation"\)\.classList\.toggle\("hidden",!branch\.owner\);/);
   assert.match(panel, /el\("cloudMessage"\)\.textContent=status\.selected\?"Du bist angemeldet\.":status\.message;/);
+});
+
+test('weekly releases are no longer offered; the saved baseline in the planner replaces them', () => {
+  assert.doesNotMatch(html, /sharedPublicationsSection|btnSharedPublish|sharedPublishWeek|sharedCanPublish|Wochenfreigabe|Wochenstände freigeben/);
+  assert.doesNotMatch(panel, /btnSharedPublish|sharedPublishWeek|sharedCanPublish|sharedPublications|perform\("publish"/);
+  // Eine neue Vertretung bekommt das alte Zusatzrecht nie mehr.
+  assert.match(panel, /can_publish:false/);
 });

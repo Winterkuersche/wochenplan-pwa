@@ -87,7 +87,7 @@
       for(const c of list || []) {
         if(c.action) {
           const d=c.details||{},name=current?.branch?.members.find(m=>m.id===d.user_id)?.name||"Mitglied";
-          const text=c.action==="grant"?`${name}: ${fmt(d.starts_at)} bis ${fmt(d.ends_at)}${d.can_publish?" · mit Wochenfreigabe":""}`
+          const text=c.action==="grant"?`${name}: ${fmt(d.starts_at)} bis ${fmt(d.ends_at)}`
             :c.action==="remove_member"?`Zugang von ${name} beendet`
             :c.action==="revoke_grant"?`Vertretungsrechte von ${name} beendet`
             :c.action==="publish"?`Woche ab ${d.week_start}`
@@ -204,7 +204,6 @@
       if(["compare","attention","offline"].includes(status.mode)||!branch.can_edit) el("sharedAdvanced").open=true;
       el("btnSharedSave").disabled=status.busy||!branch.can_edit;
       el("btnSharedConfirmSave").disabled=status.busy||!branch.can_edit;
-      el("btnSharedPublish").disabled=status.busy||!branch.can_publish;
       el("btnSharedCheckpoint").disabled=status.busy||!branch.owner;
       el("btnSharedRestore").disabled=status.busy||!branch.owner;
       setOptions("sharedMember",branch.members.filter(m=>m.active&&!m.owner).map(m=>[m.id,m.name]),"Person auswählen");
@@ -212,7 +211,7 @@
       setOptions("sharedSnapshotSelect",branch.snapshots.map(s=>[s.id,`${s.label} · Stand ${s.revision} · ${fmt(s.created_at)}`]));
       clear("sharedGrants");
       for(const grant of branch.delegations) {
-        const p=paragraph(el("sharedGrants"),`${branch.members.find(m=>m.id===grant.user_id)?.name||"Mitglied"}: ${fmt(grant.starts_at)} bis ${fmt(grant.ends_at)}${grant.can_publish?" · darf Wochen freigeben":""}`);
+        const p=paragraph(el("sharedGrants"),`${branch.members.find(m=>m.id===grant.user_id)?.name||"Mitglied"}: ${fmt(grant.starts_at)} bis ${fmt(grant.ends_at)}`);
         button(p,"Freigabe beenden",()=>controller.perform("revoke_grant",{id:grant.id}));
       }
       clear("sharedInvites");
@@ -292,8 +291,6 @@
       }
       el("sharedProposalSection").querySelectorAll("button").forEach(b => { b.disabled = status.busy || b.dataset.conflict === "true"; });
       markProposalCells();
-      clear("sharedPublications");
-      for(const pub of branch.publications) paragraph(el("sharedPublications"),`Woche ${pub.week_start} · ${pub.actor_name} · ${fmt(pub.published_at)} · ${pub.changed?"Seit Freigabe geändert":"Entspricht dem freigegebenen Stand"}`);
     }
     async function run(work) {
       message("");
@@ -332,9 +329,8 @@
     on("btnSharedAdopt",async()=>{if(confirm("Aktuellen Filialplan übernehmen? Sichere deinen offenen Entwurf vorher als Datei. Der vorherige lokale Stand bleibt wiederherstellbar.")) await controller.adopt();});
     on("btnSharedPropose",async()=>{if(!el("sharedReason").value.trim()) throw Error("Bitte einen Grund für deinen Vorschlag angeben.");if(!saveAppState()) throw Error("Bitte zuerst die lokale Sicherung prüfen.");await controller.propose(el("sharedReason").value.trim());el("sharedReason").value="";message("Vorschlag eingereicht und separat gespeichert. Der gemeinsame Plan bleibt bis zur Annahme unverändert.");});
     on("btnSharedInvite",async()=>{const invite=await controller.perform("invite");const url=new URL(location.href);url.hash="wp-invite="+invite.token;el("sharedInviteLink").value=url.href;el("sharedInviteLink").select();message("Link erstellt. Kopiere ihn und gib ihn persönlich an deine Vertretung weiter.");});
-    on("btnSharedGrant",()=>controller.perform("grant",{user_id:el("sharedMember").value,starts_at:berlinBoundary(el("sharedGrantFrom").value),ends_at:berlinBoundary(el("sharedGrantTo").value,true),can_publish:el("sharedCanPublish").checked}));
+    on("btnSharedGrant",()=>controller.perform("grant",{user_id:el("sharedMember").value,starts_at:berlinBoundary(el("sharedGrantFrom").value),ends_at:berlinBoundary(el("sharedGrantTo").value,true),can_publish:false}));
     on("btnSharedRemoveMember",async()=>{if(confirm("Zugang dieser Person und ihre aktiven Vertretungsrechte beenden?")) await controller.perform("remove_member",{user_id:el("sharedMember").value});});
-    on("btnSharedPublish",async()=>{if(confirm("Den aktuellen Online-Stand dieser Woche als verbindlich kennzeichnen? Noch offene lokale Änderungen werden dabei nicht übernommen.")) await controller.perform("publish",{week_start:el("sharedPublishWeek").value});});
     on("btnSharedCheckpoint",()=>controller.perform("checkpoint",{label:el("sharedCheckpointName").value}));
     on("btnSharedSnapshotExport",async()=>{const snap=await controller.perform("snapshot",{id:el("sharedSnapshotSelect").value});triggerBackupDownload(snap.payload,`wochenplan-filialstand-${snap.revision}.json`);});
     on("btnSharedRestore",async()=>{if(confirm("Den Filialplan durch den gewählten Sicherungsstand ersetzen? Der aktuelle Stand bleibt als Rückweg erhalten.")) await controller.perform("restore",{id:el("sharedSnapshotSelect").value});});
@@ -354,7 +350,6 @@
     if(token) {sessionStorage.setItem("wochenplan_pending_invite",token);history.replaceState(null,"",location.pathname+location.search);}
     el("sharedInviteToken").value=sessionStorage.getItem("wochenplan_pending_invite")||"";
     if(el("sharedInviteToken").value) {el("sharedSetup").open=true;message("Einladung erkannt. Bitte zuerst anmelden und danach deinen Anzeigenamen eingeben.");}
-    el("sharedPublishWeek").value=state.weekFrom||"";
     render(controller.status);
     const observer = new MutationObserver(markProposalCells);
     if (el("grid")) observer.observe(el("grid"), { childList: true, subtree: true });
