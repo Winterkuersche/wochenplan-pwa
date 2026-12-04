@@ -77,6 +77,8 @@ test('the hint box hides itself when it has nothing to say and the tile counts t
   assert.match(render, /warnings=facts\?\.listWarnings\|\|\[\]/);
   assert.match(render, /getElementById\('planningWarnings'\)\.hidden=!warnings\.length/);
   assert.match(live, /probs=activeFacts\.listWarnings\.length;/);
+  // Ohne diese Regel bleibt der leere Kasten trotz „hidden“ sichtbar (andere Regeln setzen display).
+  assert.match(css, /#weekView \.planningWarnings\[hidden\] \{ display:none !important; \}/);
 });
 
 test('hour differences are coloured in the table instead', () => {
