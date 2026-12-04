@@ -97,3 +97,12 @@ test('the header stays quiet while everything is fine', () => {
   assert.match(panel, /el\("btnSharedProposalOverview"\)\.classList\.toggle\("hidden", !pending\.length\);/);
   assert.doesNotMatch(live, /Änderung\(en\)/);
 });
+
+test('the shift window stays readable in dark mode', () => {
+  // Die hellen Grundregeln stehen außerhalb des verschachtelten Blocks; die dunklen müssen danach kommen.
+  const base = css.indexOf('#weekView .editorBalance{display:flex');
+  const dark = css.indexOf('@media(prefers-color-scheme:dark){#weekView .editorBalance{background:#252b33;color:#edf1f5');
+  assert.ok(base > -1 && dark > base, 'dunkle Regel für die Stundenbilanz fehlt oder steht zu früh');
+  assert.match(css.slice(dark), /#weekView \.editorFavorites button\{background:#252b33;color:#cfe1f7/);
+  assert.match(css, /#weekView #editorOverlay #specialWorkEditor>summary\{[^}]*font-size:12px;font-weight:800\}/);
+});
