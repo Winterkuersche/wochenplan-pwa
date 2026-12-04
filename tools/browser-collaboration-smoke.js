@@ -125,7 +125,7 @@ async function main(){
   assert.ok(directProposal.changes.some(c => c.path[4] === 'changeTimestamps'));
   assert.doesNotMatch(await a.page.locator('#sharedProposals').innerText(), /changeTimestamps/);
   await a.page.locator('#sharedProposals').getByRole('button',{name:'Änderung annehmen',exact:true}).click();
-  await a.page.locator('#btnSharedProposalOverview').filter({hasText:'(0)'}).waitFor();
+  await a.page.locator('#btnSharedProposalOverview.hidden').filter({hasText:'(0)'}).waitFor({state:'attached'});
   assert.equal(await a.page.evaluate(() =>
     WochenplanSharedController.status.branch.proposals.find(p => p.reason === 'Direkt aus der Schicht')
       .changes.every(c => c.decision === 'accepted')), true);
@@ -177,9 +177,9 @@ async function main(){
   await b.page.locator('#btnSharedProposalOverview').filter({hasText:'(1)'}).waitFor();
   const secondItem=a.page.locator('#sharedProposals .sharedProposalItem').filter({hasText:'2026-10-21'});
   await secondItem.getByRole('button',{name:'Änderung ablehnen',exact:true}).click();
-  await a.page.locator('#btnSharedProposalOverview').filter({hasText:'(0)'}).waitFor();
-  await b.page.locator('#btnSharedProposalOverview').click();await b.page.locator('#btnSharedRefresh').click();
-  await b.page.locator('#btnSharedProposalOverview').filter({hasText:'(0)'}).waitFor();
+  await a.page.locator('#btnSharedProposalOverview.hidden').filter({hasText:'(0)'}).waitFor({state:'attached'});
+  await b.page.evaluate(()=>document.getElementById('btnSharedProposalOverview').click());await b.page.locator('#btnSharedRefresh').click();
+  await b.page.locator('#btnSharedProposalOverview.hidden').filter({hasText:'(0)'}).waitFor({state:'attached'});
   assert.equal(await b.page.locator('#sharedResolvedProposals .sharedProposalItem[data-status="accepted"]').count(),2);
   assert.equal(await b.page.locator('#sharedResolvedProposals .sharedProposalItem[data-status="rejected"]').count(),1);
   assert.notEqual(await b.page.evaluate(()=>state.schedule['2026-10-21']?.['test-one']?.code),'F6');
@@ -223,7 +223,7 @@ async function main(){
     await controller.decideProposalItems(proposal.id, [shiftIndex], 'rejected');
     return proposal.id;
   });
-  await a.page.locator('#btnSharedProposalOverview').filter({hasText:'(0)'}).waitFor();
+  await a.page.locator('#btnSharedProposalOverview.hidden').filter({hasText:'(0)'}).waitFor({state:'attached'});
   const leftover = a.page.locator(`#sharedProposals [data-proposal-id="${legacyProposal}"]`);
   assert.equal(await leftover.getByRole('button',{name:'Änderung annehmen',exact:true}).count(),0);
   const revisionBeforeCleanup = await a.page.evaluate(() => WochenplanSharedController.status.branch.revision);
@@ -359,7 +359,7 @@ async function main(){
   await b.page.locator('#editWorkHours').selectOption('6');
   await b.page.locator('#sendEditorProposal').click();
   await b.page.locator('#editorOverlay').waitFor({state:'hidden'});
-  await a.page.locator('#btnSharedProposalOverview').click();
+  await a.page.evaluate(()=>document.getElementById('btnSharedProposalOverview').click());
   await a.page.locator('#btnSharedRefresh').click();
   await a.page.locator('#sharedProposals').getByRole('button',{name:'Änderung annehmen',exact:true}).click();
   await b.page.waitForFunction(()=>state.schedule['2026-11-04']['test-one'].code==='FLEX',null,{timeout:25000});
@@ -371,7 +371,7 @@ async function main(){
   await freeSummary.click();
   await a.page.locator('#sharedProposals').getByText('Nachher · Frei',{exact:true}).waitFor();
   await a.page.locator('#sharedProposals').getByRole('button',{name:'Änderung ablehnen',exact:true}).click();
-  await a.page.locator('#btnSharedProposalOverview').filter({hasText:'(0)'}).waitFor();
+  await a.page.locator('#btnSharedProposalOverview.hidden').filter({hasText:'(0)'}).waitFor({state:'attached'});
   await customCell.click();await b.page.locator('#deleteEntry').click();
   assert.equal(await b.page.locator('#editorOverlay').isVisible(),true);
   await b.page.locator('#editorProposalPreview').filter({hasText:'→ Frei'}).waitFor();
