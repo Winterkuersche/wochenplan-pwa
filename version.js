@@ -1,7 +1,7 @@
 const APP_META = {
   name: "Wochenplan",
-  version: "V9.27.1",
-  assetVersion: "2026-12-04-4",
-  cacheName: "wochenplan-cache-v113",
+  version: "V9.28.0",
+  assetVersion: "2026-12-04-5",
+  cacheName: "wochenplan-cache-v114",
   stateKey: "schleswig-holstein"
 };

@@ -26,6 +26,13 @@ async function checkPlanningLayout(browser, url, fixture) {
       assert.ok(Math.abs(geometry.date.left-geometry.cell.left)<2,'Dates align with shifts after horizontal scrolling');
       assert.equal(await page.evaluate(()=>localStorage.getItem('wochenplan_plan_v10')),before,'Scrolling never saves plan data');
       await scroll.evaluate(el=>{el.scrollLeft=0});
+      if(viewport.width<=480){
+        // Handy: Vier Tage passen ohne Wischen neben die Namensspalte, und kein Name ist abgeschnitten.
+        const phone=await scroll.evaluate(el=>{const box=el.getBoundingClientRect(),cells=[...el.querySelectorAll('.row:first-of-type .cell, .row .cell')].slice(0,6).map(c=>c.getBoundingClientRect());return{right:box.right,fourth:cells[3].right,fifth:cells[4].left,clipped:[...el.querySelectorAll('.personName')].filter(n=>n.scrollWidth>n.clientWidth+1).length}});
+        assert.ok(phone.fourth<=phone.right+1.5,'Four day columns fit beside the names');
+        assert.ok(phone.fifth>=phone.right-1.5,'The fifth day starts beyond the visible edge');
+        assert.equal(phone.clipped,0,'Names are not cut off horizontally');
+      }
       await page.locator('.cell[data-eid="layout-12"][data-day="2026-10-20"]').click();
       await page.locator('[data-quick="FLEX"]').click();
       const save=page.locator('#saveCustom');
