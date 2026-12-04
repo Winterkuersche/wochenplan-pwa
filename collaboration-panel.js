@@ -167,7 +167,7 @@
     function render(status) {
       current=status;
       panel.classList.toggle("hidden",!status.user);
-      el("btnSharedProposalOverview").classList.toggle("hidden", !status.branch);
+      if(!status.branch) el("btnSharedProposalOverview").classList.add("hidden");
       if (!status.user || !status.selected) pauseRefresh(); else queueRefresh();
       if (!status.branch) { proposalKey = ""; markProposalCells(); }
       el("sharedMessage").textContent=status.message;
@@ -178,7 +178,8 @@
       el("sharedSetup").classList.toggle("hidden",!status.resolved||Boolean(status.selected)||Boolean(status.branches.length));
       el("sharedBranchPicker").classList.toggle("hidden",status.branches.length<=1&&(!status.selected||!status.branches.length||status.branches.some(b=>b.id===status.selected)));
       el("sharedSelected").classList.toggle("hidden",!status.branch);
-      el("sharedPlanNotice").classList.toggle("hidden",!status.selected);
+      // Läuft alles, genügt „Filialplan aktuell“ im Kopf. Der Kasten erscheint nur, wenn es etwas zu wissen gibt.
+      el("sharedPlanNotice").classList.toggle("hidden",!status.selected||(status.mode==="synced"&&status.branch?.can_edit!==false));
       if(status.user&&!singleAccountPlan) {
         // Der Zustand des Filialplans steht einmal unter „Deine Filiale“, nicht zusätzlich hier.
         el("cloudMessage").textContent=status.selected?"Du bist angemeldet.":status.message;
@@ -222,6 +223,7 @@
       }));
       const pending = reviews.filter(({ visible }) => visible.some(item => item.status === "pending"));
       el("sharedProposalTitle").textContent = el("btnSharedProposalOverview").textContent = `Offene Vorschläge (${pending.length})`;
+      el("btnSharedProposalOverview").classList.toggle("hidden", !pending.length);
       el("sharedDraftHint").textContent = !branch.can_edit && ["draft", "compare"].includes(status.mode)
         ? "Du siehst einen eigenen Geräte-Entwurf. Er ist noch nicht verbindlich. Reiche ihn als Vorschlag ein; bis dahin wird er nicht durch neue Online-Stände ersetzt."
         : "Eingereichte Vorschläge bleiben getrennt vom verbindlichen Plan gespeichert – bis zur Entscheidung und danach unter Erledigte Vorschläge.";

@@ -112,7 +112,7 @@ test('the old suggestion engine is removed from the productive planner', () => {
 test('productive UI derives red week tabs from the existing coverage and carryover facts', () => {
   assert.match(live, /function getPlanning2WeekWarningFacts[^]*?buildPlanning2OptimizationContext/);
   assert.match(live, /warnings=getPlanning2RelevantWarningFacts\(context\)/);
-  assert.match(live, /weekFacts\[i\]\.hasOpenWarnings\?'hasProblems'/);
+  assert.match(live, /weekFacts\[i\]\.hasStaffingProblem\?'hasProblems'/);
   assert.match(liveCss, /\.weeks button\.hasProblems/);
   assert.match(liveCss, /\.weeks button\.hasProblems\.on/);
 });
