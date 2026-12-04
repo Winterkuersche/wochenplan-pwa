@@ -19,6 +19,7 @@
   #weekView .planningActions button:disabled { opacity:.45; }
   #weekView .hoursDetailButton { display:block; width:100%; border:0; padding:4px 0; background:transparent; color:inherit; cursor:pointer; text-align:left; min-height:44px; }
   #weekView .planningWarnings { margin:8px 0; padding:8px 10px; border:1px solid #d8b970; border-radius:10px; }
+  #weekView .planningWarnings[hidden] { display:none !important; }
   #weekView .planningWarnings summary { min-height:32px; cursor:pointer; }
   #weekView #planningWarningList { display:grid; gap:6px; }
   #weekView #planningWarningList button { min-height:44px; text-align:left; border:1px solid #cdd4dc; border-radius:8px; padding:8px; background:inherit; color:inherit; }
