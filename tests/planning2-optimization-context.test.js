@@ -24,6 +24,7 @@ function loadApi() {
   });
   vm.runInContext([
     'function resolvedShiftTimes(resolved){let entry=resolved?.sourceEntry;return resolved?.type==="shift"?{start:entry.start,end:entry.end}:null}',
+    extractFunction('planning2DayCloseMinutes'),
     extractFunction('evaluateResolvedDayCoverage'),
     extractFunction('isPlanning2Gfb'),
     extractFunction('getPlanning2EmployeeFreeDayStatus'),

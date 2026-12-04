@@ -17,7 +17,8 @@ test('savePlanData persists every normalized monthly baseline in the existing pl
 test('buildInitialState loads multiple baselines and normalizes a legacy plan without the field',()=>{
  const base=loadScripts(['monthly-plan-baselines.js']);
  const context=vm.createContext({Date,MASTER_KEY:'master',normalizeMonthlyPlanBaselines:base.normalizeMonthlyPlanBaselines,loadJson:()=>({employees:[]}),defaultMasterState:()=>({employees:[]}),normalizeEmployee:x=>x,normalizeSchedule:x=>x,validateNormalizedSchedule:s=>({schedule:s}),normalizeAbsences:x=>x,normalizeIsoDate:x=>x,toIsoDate:()=> '2026-01-01'});
- vm.runInContext(extract('buildInitialState'),context);
+ context.normalizeIsoDate=context.normalizeIsoDate||(value=>(/^\d{4}-\d{2}-\d{2}$/.test(String(value))?String(value):''));
+ vm.runInContext(extract('normalizeDayClosings')+';'+extract('buildInitialState'),context);
  const modern=context.buildInitialState({planOverride:{schedule:{},absences:[],monthlyPlanBaselines:{'2026-09':baseline('2026-09'),'2026-10':baseline('2026-10')}}});
  const legacy=context.buildInitialState({planOverride:{schedule:{},absences:[]}});
  assert.deepEqual(JSON.parse(JSON.stringify(Object.keys(modern.monthlyPlanBaselines))),['2026-09','2026-10']);

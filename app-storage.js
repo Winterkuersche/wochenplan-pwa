@@ -114,7 +114,9 @@ function savePlanData(options) {
     absences: state.absences || [],
     salesByDate: state.salesByDate || {},
     monthlyPlanBaselines: normalizeMonthlyPlanBaselines(state.monthlyPlanBaselines),
-    ...(state.vacationCalendar !== undefined ? { vacationCalendar: state.vacationCalendar } : {})
+    ...(state.vacationCalendar !== undefined ? { vacationCalendar: state.vacationCalendar } : {}),
+    // Nur speichern, wenn es Sondertage gibt: bestehende Pläne bleiben Byte für Byte gleich.
+    ...(state.dayClosings && Object.keys(state.dayClosings).length ? { dayClosings: state.dayClosings } : {})
   };
   return snapshotOnly ? payload : saveJson(PLAN_KEY, payload);
 }
@@ -186,7 +188,8 @@ function undoPlanning2Plan() {
     absences: undo.before.absences || [],
     salesByDate: undo.before.salesByDate || {},
     monthlyPlanBaselines: undo.before.monthlyPlanBaselines || {},
-    vacationCalendar: undo.before.vacationCalendar
+    vacationCalendar: undo.before.vacationCalendar,
+    dayClosings: undo.before.dayClosings
   };
   if (!saveAppState()) {
     state = previous;

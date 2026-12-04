@@ -110,6 +110,10 @@
   #weekView .dayTimelineAbsent div { display:grid; grid-template-columns:104px minmax(0,1fr); gap:8px; }
   #weekView .dayTimelineAbsent dt { font-weight:700; }
   #weekView .dayTimelineAbsent dd { margin:0; }
+  #weekView .dayClosingField { display:grid; gap:6px; margin:14px 0 0; padding-top:10px; border-top:1px solid rgba(128,138,150,.25); font-weight:700; }
+  #weekView .dayClosingField select { min-height:44px; font-size:16px; border-radius:10px; padding:6px 10px; }
+  #weekView .dayClosingField small { font-weight:400; opacity:.75; }
+  #weekView .dayClosing { font-size:8px; font-weight:800; color:#b45309; }
 }
 
 /* Woche kopieren */

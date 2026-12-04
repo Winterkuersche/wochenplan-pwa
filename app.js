@@ -1307,6 +1307,17 @@ function defaultMasterState() {
   };
 }
 
+// Früherer Ladenschluss an einzelnen Tagen (z. B. Heiligabend): { "2026-12-24": "14:00" }.
+// Nur volle Stunden zwischen 10:00 und 18:00; alles andere wird verworfen.
+function normalizeDayClosings(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.entries(value).reduce((acc, [isoDate, time]) => {
+    const normalizedIso = normalizeIsoDate(isoDate);
+    if (normalizedIso && /^1[0-8]:00$/.test(String(time || ""))) acc[normalizedIso] = String(time);
+    return acc;
+  }, {});
+}
+
 function defaultPlanState() {
   return {
     weekFrom: "",
@@ -1355,6 +1366,7 @@ function buildInitialState(options = {}) {
     absences,
     salesByDate,
     monthlyPlanBaselines: normalizeMonthlyPlanBaselines(plan.monthlyPlanBaselines),
+    ...(Object.keys(normalizeDayClosings(plan.dayClosings)).length ? { dayClosings: normalizeDayClosings(plan.dayClosings) } : {}),
     vacationCalendar: typeof WochenplanVacationCalendar !== "undefined" && !WochenplanVacationCalendar.validateData(plan.vacationCalendar) ? plan.vacationCalendar : undefined
   };
 }
@@ -2412,6 +2424,9 @@ function importBackupFromObject(backupData, options) {
     absences: normalizeAbsences(normalizedPlanInput.absences || []),
     monthlyPlanBaselines: normalizeMonthlyPlanBaselines(normalizedPlanInput.monthlyPlanBaselines)
   };
+  const importedDayClosings = normalizeDayClosings(normalizedPlanInput.dayClosings);
+  if (Object.keys(importedDayClosings).length) normalizedPlan.dayClosings = importedDayClosings;
+  else delete normalizedPlan.dayClosings;
   const beforeCount = getBackupSummary(normalizedBackup).entries;
   const afterCount = Object.values(validatedSchedule).reduce((count, day) => count + Object.keys(day).length, 0);
   if (afterCount < beforeCount) throw new Error("Einträge könnten nicht vollständig übernommen werden. Der Import wurde abgebrochen; die Originaldatei bleibt erhalten.");
