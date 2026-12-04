@@ -46,8 +46,11 @@
 
     rows.sort((a, b) => a.bars[0].start - b.bars[0].start || a.bars[0].end - b.bars[0].end || a.name.localeCompare(b.name, 'de'));
 
+    // Früherer Ladenschluss (z. B. Heiligabend): Der Tag endet dann zur Schließzeit statt um 19:10.
+    const close = Number.isFinite(input?.closeMinutes) && input.closeMinutes > 540 && input.closeMinutes < 1140 ? input.closeMinutes : null;
+    const dayEnd = close ?? DAY_END;
     let axisStart = DAY_START;
-    let axisEnd = DAY_END;
+    let axisEnd = dayEnd;
     rows.forEach((row) => row.bars.forEach((bar) => {
       if (bar.start < axisStart) axisStart = Math.floor(bar.start / 60) * 60;
       if (bar.end > axisEnd) axisEnd = Math.ceil(bar.end / 60) * 60;
@@ -67,11 +70,11 @@
     }
 
     // Besetzungsstreifen: wie viele Personen mit regulärer Schicht sind gleichzeitig da?
-    const boundaries = new Set([DAY_START, 540, DAY_END]);
+    const boundaries = new Set([DAY_START, 540, dayEnd]);
     rows.forEach((row) => {
       if (!row.counts) return;
       [row.counts.start, row.counts.end].forEach((minute) => {
-        if (minute > DAY_START && minute < DAY_END) boundaries.add(minute);
+        if (minute > DAY_START && minute < dayEnd) boundaries.add(minute);
       });
     });
     const sorted = [...boundaries].sort((a, b) => a - b);
@@ -107,7 +110,7 @@
       { label: 'Frei', names: absent.off }
     ].filter((group) => group.names.length);
 
-    return { axisStart, axisEnd, ticks, rows, staffing, gaps, absentGroups };
+    return { axisStart, axisEnd, ticks, rows, staffing, gaps, absentGroups, closeMinutes: close };
   }
 
   function renderPlanning2DayTimelineHtml(model, escapeHtml) {

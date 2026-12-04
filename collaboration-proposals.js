@@ -89,6 +89,14 @@
         if (path.length === 4 && !change.after_exists) return [`Festschreibung ${path[3]} aufgehoben`];
         return [];
       }
+      if (path[2] === "dayClosings") {
+        const closing = (value, exists) => exists && value ? `${value} Uhr` : "normal";
+        if (path.length === 4) return [`${dayText(path[3])} · Ladenschluss ${closing(change.before, change.before_exists)} → ${closing(change.after, change.after_exists)}`];
+        const before = change.before && typeof change.before === "object" ? change.before : {};
+        const after = change.after && typeof change.after === "object" ? change.after : {};
+        return [...new Set([...Object.keys(before), ...Object.keys(after)])].sort().filter(day => before[day] !== after[day])
+          .map(day => `${dayText(day)} · Ladenschluss ${closing(before[day], day in before)} → ${closing(after[day], day in after)}`);
+      }
       if (path[2] === "schedule" && path.length === 5) return [`${dayText(path[3])} · ${name(path[4])} · ${entryText(change.before)} → ${entryText(change.after)}`];
       if (path[2] === "schedule" && path.length === 4) {
         const before = change.before && typeof change.before === "object" ? change.before : {};

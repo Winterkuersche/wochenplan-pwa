@@ -213,6 +213,12 @@ async function main(){
   const beforeDayTimeline=JSON.stringify(await read());
   await page.locator('[data-day-timeline="'+day+'"]').click();assert.equal(await page.locator('#dayTimelineOverlay').isVisible(),true);
   assert.ok(await page.locator('#dayTimelineBody .dayTimelineBar').count()>0);assert.match(await page.locator('#dayTimelineTitle').innerText(),/Tagesbild · Di 20\.10\./);
+  // Früherer Ladenschluss für einen einzelnen Tag: speichern, nach dem Neuzeichnen sichtbar, wieder zurückstellen.
+  const storedClosing=()=>page.evaluate(day=>JSON.parse(localStorage.getItem('wochenplan_plan_v10')).dayClosings?.[day]??null,day);
+  await page.locator('#dayClosingSelect').selectOption('14:00');await page.waitForFunction(day=>JSON.parse(localStorage.getItem('wochenplan_plan_v10')).dayClosings?.[day]==='14:00',day);
+  assert.equal(await page.locator('#dayClosingSelect').inputValue(),'14:00');assert.equal(await page.locator('#dayTimelineOverlay').isVisible(),true);
+  await page.locator('#dayClosingSelect').selectOption('');await page.waitForFunction(day=>!JSON.parse(localStorage.getItem('wochenplan_plan_v10')).dayClosings?.[day],day);
+  assert.equal(await storedClosing(),null);assert.equal(await page.locator('#dayClosingSelect').inputValue(),'');
   await page.keyboard.press('Escape');assert.equal(await page.locator('#dayTimelineOverlay').isVisible(),false);
   assert.equal(JSON.stringify(await read()),beforeDayTimeline);
   // Woche kopieren: nur Arbeitsschichten, nichts überschreiben, vollständig rücknehmbar.

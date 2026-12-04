@@ -38,7 +38,7 @@ function loadCoverage(resolvedByEmployee) {
     }
   });
   vm.runInContext(
-    `${extractFunction('resolvePlanning2Iso')};${extractFunction('resolvePlanDay')};${extractFunction('resolvedShiftTimes')};${extractFunction('evaluateResolvedDayCoverage')};${extractFunction('coverage')};this.coverage=coverage;this.evaluate=evaluateResolvedDayCoverage`,
+    `${extractFunction('resolvePlanning2Iso')};${extractFunction('resolvePlanDay')};${extractFunction('resolvedShiftTimes')};${extractFunction('planning2DayCloseMinutes')};${extractFunction('evaluateResolvedDayCoverage')};${extractFunction('coverage')};this.coverage=coverage;this.evaluate=evaluateResolvedDayCoverage`,
     context
   );
   return { coverage: context.coverage, evaluate: context.evaluate, calls };
