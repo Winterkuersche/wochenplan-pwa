@@ -46,6 +46,9 @@ hat erfolgreiche GitHub-Prüfungen einschließlich Chromium, WebKit und Live-Pr�
 - Grundrecht ist Lesen. Lokale Eingaben ohne aktuelle Bearbeitungsfreigabe sind Entwürfe und können als Vorschlag eingereicht werden.
 - TL erteilt Vertretung für ganze Berliner Kalendertage. Das Enddatum ist eingeschlossen; Sommer-/Winterzeit wird berücksichtigt. Eine Freigabe dauert höchstens 180 Tage.
 - Wochenfreigaben sind ein separates, standardmäßig ausgeschaltetes Zusatzrecht für die Vertretung.
+  Seit V9.25.7 bietet die App Wochenfreigaben nicht mehr an („Festschreiben“ in der Planung
+  ersetzt sie). Tabelle und Serverfunktion bleiben unverändert bestehen; neue Vertretungen
+  werden immer ohne dieses Zusatzrecht erteilt.
 - Rechteentzug gilt beim nächsten Serverzugriff, auch bei einer bereits geöffneten App. Eine bereits gelesene lokale Kopie wird dadurch nicht aus einem offline befindlichen Gerät gelöscht.
 - Erteilt TL keine Freigabe, entsteht auch bei spontaner Abwesenheit kein zusätzliches Recht. Eine andere Notfallregel muss ausdrücklich vereinbart werden.
 - Planänderungen, Vorschläge, Freigaben und Rücknahmen werden serverseitig der handelnden Person zugeordnet.
