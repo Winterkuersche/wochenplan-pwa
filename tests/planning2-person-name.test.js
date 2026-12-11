@@ -39,7 +39,7 @@ test('phones show four days, full names on up to two lines and a compact hours l
 
 test('role and hours share one tappable line that opens the hours account', () => {
   const css = fs.readFileSync('planning2-live.css', 'utf8');
-  assert.match(preview, /class="hoursDetailButton" data-hours-person="'\+escapePlanning2Html\(e\.id\)\+'" aria-label="Stundenkonto aufschlüsseln"><span class="role">'\+escapePlanning2Html\(e\.roleKey\|\|'-'\)\+'<\/span>'\+planning2EmployeeStatsHtml/);
+  assert.match(preview, /class="hoursDetailButton" data-hours-person="'\+escapePlanning2Html\(e\.id\)\+'" aria-label="Schichtplan und Stundenkonto dieser Person"><span class="role">'\+escapePlanning2Html\(e\.roleKey\|\|'-'\)\+'<\/span>'\+planning2EmployeeStatsHtml/);
   // Die ganze Namenszelle bleibt Tippfläche, auch wenn die Zeile selbst flach ist.
   assert.match(css, /#weekView \.hoursDetailButton::after \{ content:""; position:absolute; inset:0; \}/);
   assert.match(css, /#weekView \.person \{ position:sticky; \}/);

@@ -1909,12 +1909,15 @@ function getEmployeeHourBreakdown(employee, yearMonth) {
     manual: getManualMonthActualMinutes(employee, yearMonth), gfb: isGfbEmployee(employee) };
 }
 
-function openEmployeeHourBreakdown(employeeId, yearMonth = state.activeMonth) {
+function openEmployeeHourBreakdown(employeeId, yearMonth = state.activeMonth, options = {}) {
   const employee = state.employees.find(person => String(person.id) === String(employeeId));
   if (!employee || !normalizeYearMonth(yearMonth)) return;
+  const weekStartIso = normalizeIsoDate(options.weekStartIso) || "";
+  personScheduleView = { employeeId: employee.id, yearMonth, weekStartIso, mode: weekStartIso ? "week" : "month", text: "" };
+  renderPersonSchedule();
   const detail = getEmployeeHourBreakdown(employee, yearMonth);
-  document.getElementById("hourBreakdownTitle").textContent = "Stundenkonto · " + employee.name;
-  document.getElementById("hourBreakdownMonth").textContent = yearMonth;
+  document.getElementById("hourBreakdownTitle").textContent = employee.name;
+  document.getElementById("hourBreakdownMonth").textContent = "Monat " + yearMonth.slice(5) + "/" + yearMonth.slice(0, 4);
   const values = document.getElementById("hourBreakdownValues");
   values.replaceChildren();
   const rows = [["Monatssoll", minutesToHM(detail.target)], ["Arbeit in der Filiale", minutesToHM(detail.work)],
@@ -1935,6 +1938,52 @@ function openEmployeeHourBreakdown(employeeId, yearMonth = state.activeMonth) {
 }
 window.WochenplanHours = { open: openEmployeeHourBreakdown };
 document.getElementById("closeHourBreakdown").addEventListener("click", () => document.getElementById("hourBreakdownDialog").close());
+
+// Schichtplan einer Person im Fenster hinter dem Namen: Woche oder Monat, zum Ansehen und Weitergeben.
+let personScheduleView = null;
+function renderPersonSchedule() {
+  const view = personScheduleView;
+  if (!view || !window.PersonSchedule) return;
+  const employee = state.employees.find(person => String(person.id) === String(view.employeeId));
+  if (!employee) return;
+  const days = PersonSchedule.buildPersonScheduleDays({ mode: view.mode, weekStartIso: view.weekStartIso, yearMonth: view.yearMonth });
+  const rows = PersonSchedule.buildPersonScheduleRows(days, isoDate => getResolvedEntryForEmployeeOnIso(employee, isoDate));
+  const [year, month] = view.yearMonth.split("-");
+  const title = view.mode === "week" && rows.length
+    ? `Woche ${rows[0].label.slice(3)} bis ${rows[rows.length - 1].label.slice(3)}`
+    : `Monat ${month}/${year}`;
+  document.getElementById("personScheduleWeek").setAttribute("aria-pressed", String(view.mode === "week"));
+  document.getElementById("personScheduleMonth").setAttribute("aria-pressed", String(view.mode === "month"));
+  document.getElementById("personScheduleWeek").disabled = !view.weekStartIso;
+  document.getElementById("personScheduleRange").textContent = title;
+  const list = document.getElementById("personScheduleList");
+  list.replaceChildren();
+  for (const row of rows) {
+    const item = document.createElement("li"), day = document.createElement("span"), text = document.createElement("strong"), detail = document.createElement("span");
+    item.className = `personScheduleRow personScheduleRow--${row.kind}${row.weekStart ? " personScheduleRow--weekStart" : ""}`;
+    day.className = "personScheduleDay"; day.textContent = row.label;
+    text.textContent = row.text; detail.className = "personScheduleDetail"; detail.textContent = row.detail;
+    item.append(day, text, detail); list.append(item);
+  }
+  document.getElementById("personScheduleSummary").textContent = PersonSchedule.summarizePersonSchedule(rows).text;
+  document.getElementById("personScheduleStatus").textContent = "";
+  view.text = PersonSchedule.formatPersonScheduleText({ name: employee.name, title, rows, skipEmpty: view.mode === "month" });
+}
+async function sharePersonSchedule() {
+  const text = personScheduleView?.text, status = document.getElementById("personScheduleStatus");
+  if (!text) return;
+  try {
+    if (typeof navigator.share === "function") { await navigator.share({ text }); status.textContent = ""; return; }
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Kopiert – jetzt in eine Nachricht einfügen.";
+  } catch (error) {
+    // Abbrechen im Teilen-Fenster ist kein Fehler.
+    status.textContent = error?.name === "AbortError" ? "" : "Weitergeben hat nicht geklappt.";
+  }
+}
+document.getElementById("personScheduleWeek").addEventListener("click", () => { if (personScheduleView?.weekStartIso) { personScheduleView.mode = "week"; renderPersonSchedule(); } });
+document.getElementById("personScheduleMonth").addEventListener("click", () => { if (personScheduleView) { personScheduleView.mode = "month"; renderPersonSchedule(); } });
+document.getElementById("personScheduleShare").addEventListener("click", sharePersonSchedule);
 
 function parseManualHoursToMinutes(value) {
   if (typeof value !== "string") return null;

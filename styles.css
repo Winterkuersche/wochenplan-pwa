@@ -4877,6 +4877,22 @@ body.dark .mepTable th {
   .dataDialog details > summary { min-height:44px; padding:12px 0; cursor:pointer; box-sizing:border-box; }
   .dataDialog details[open] { padding-bottom:12px; }
   .dataDialog [id] { scroll-margin-top:80px; }
+  .hourBreakdownHeading { margin:18px 0 4px; }
+  .personSchedule h3 { margin:0 0 8px; }
+  .personScheduleTabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .personScheduleTabs button { min-height:44px; font-weight:700; }
+  .personScheduleTabs button[aria-pressed="true"] { background:#111; color:#fff; border-color:#111; }
+  body.dark .personScheduleTabs button[aria-pressed="true"] { background:#f3f4f6; color:#111; border-color:#f3f4f6; }
+  .personScheduleList { list-style:none; margin:8px 0 0; padding:0; }
+  .personScheduleRow { display:grid; grid-template-columns:5.2em minmax(0,1fr) auto; gap:10px; align-items:baseline; padding:7px 0; border-bottom:1px solid rgba(128,138,150,.25); font-variant-numeric:tabular-nums; }
+  .personScheduleRow--weekStart:not(:first-child) { margin-top:10px; border-top:2px solid rgba(128,138,150,.45); }
+  .personScheduleDay { opacity:.8; }
+  .personScheduleDetail { opacity:.75; font-size:.9em; }
+  .personScheduleRow--empty strong, .personScheduleRow--off strong { font-weight:400; opacity:.7; }
+  .personScheduleRow--absence strong { color:#b45309; }
+  .personScheduleSummary { margin:10px 0; font-weight:700; }
+  .personScheduleActions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .personScheduleActions button { min-height:44px; }
   .hourBreakdownValues { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 14px; }
   .hourBreakdownValues dt { overflow-wrap:anywhere; }
   .hourBreakdownValues dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums; }
