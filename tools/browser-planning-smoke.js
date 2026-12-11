@@ -197,6 +197,13 @@ async function main(){
   assert.equal((await read()).schedule[day].a,undefined);assert.ok((await read()).schedule[day].c);await page.locator('#planningUndo').click();assert.deepEqual(await read(),before);
   await page.locator('#createBaseline').click();assert.ok((await read()).monthlyPlanBaselines['2026-10']);await page.locator('#planningUndo').click();assert.deepEqual(await read(),before);
   await page.locator('#grid [data-hours-person="a"]').click();assert.equal(await page.locator('#hourBreakdownDialog').isVisible(),true);
+  // Schichtplan nur dieser Person: Woche (6 Tage) und Monat, mit Text zum Weitergeben.
+  assert.equal(await page.locator('#personScheduleWeek').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#personScheduleList li').count(),6);
+  assert.match(await page.locator('#personScheduleRange').innerText(),/^Woche \d\d\.\d\d\. bis \d\d\.\d\d\.$/);
+  await page.locator('#personScheduleMonth').click();assert.equal(await page.locator('#personScheduleMonth').getAttribute('aria-pressed'),'true');
+  assert.ok(await page.locator('#personScheduleList li').count()>=24);assert.match(await page.locator('#personScheduleSummary').innerText(),/Schicht(en)? · \d+:\d\d h/);
+  await page.evaluate(()=>{window.__sharedText=null;navigator.share=async data=>{window.__sharedText=data.text}});await page.locator('#personScheduleShare').click();
+  await page.waitForFunction(()=>typeof window.__sharedText==='string');assert.match(await page.evaluate(()=>window.__sharedText),/^Schichtplan .+\nMonat \d\d\/\d{4}\n/);
   assert.match(await page.locator('#hourBreakdownValues').innerText(),/10:00/);assert.match(await page.locator('#hourBreakdownExplanation').innerText(),/ersetzt/);await page.locator('#closeHourBreakdown').click();
   // An eligible future gap with a closing team and next-day opener already in place.
   const proposalFixture=structuredClone(fixture), proposalPlan=proposalFixture.storage.wochenplan_plan_v10;
